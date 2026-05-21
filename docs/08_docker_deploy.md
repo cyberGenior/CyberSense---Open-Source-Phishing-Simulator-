@@ -96,7 +96,7 @@ time, then the URL never changes.
 ### 3.1 Sign in to Cloudflare and add your look-alike domain
 
 1. Create a free Cloudflare account.
-2. Add `zamre-portal.co.zm` (or whichever look-alike domain Zambia Re owns).
+2. Add `your-org-portal.example.com` (or whichever look-alike domain {your organisation} owns).
 3. Update the domain's nameservers at your registrar to the two Cloudflare gives you.
 4. Wait for the zone to be **Active** in Cloudflare.
 
@@ -108,7 +108,7 @@ time, then the URL never changes.
 4. Choose Docker as the connector type. Cloudflare gives you a **token** — copy it.
 5. On the next page, set up **Public Hostname**:
    - Subdomain: `portal`
-   - Domain: `zamre-portal.co.zm`
+   - Domain: `your-org-portal.example.com`
    - Type: `HTTP`
    - URL: `cybersense:5000`
 
@@ -117,7 +117,7 @@ time, then the URL never changes.
 ```
 CLOUDFLARE_TUNNEL_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
-PHISH_HOST=portal.zamre-portal.co.zm
+PHISH_HOST=portal.your-org-portal.example.com
 PHISH_PORT=443
 PHISH_SCHEME=https
 ```
@@ -139,8 +139,8 @@ docker compose up -d --build
 docker compose logs -f
 ```
 
-Visit `https://portal.zamre-portal.co.zm/admin/` — same admin UI, stable URL
-on a domain Zambia Re owns. Lure links in emails look completely legitimate.
+Visit `https://portal.your-org-portal.example.com/admin/` — same admin UI, stable URL
+on a domain {your organisation} owns. Lure links in emails look completely legitimate.
 
 ---
 

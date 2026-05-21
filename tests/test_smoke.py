@@ -35,7 +35,7 @@ def _build_app_with_seed():
         db.drop_all()
         db.create_all()
 
-        sp = SendingProfile(name="test", from_address="ict@zamre-portal.co.zm",
+        sp = SendingProfile(name="test", from_address="ict@your-org-portal.example.com",
                              smtp_host="127.0.0.1", smtp_port=2525, use_tls=False)
         g = Group(name="Test group")
         db.session.add_all([sp, g])

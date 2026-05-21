@@ -23,7 +23,7 @@
       <h2 style="color:#444;margin:0;font-size:18px;font-weight:500;">{{ campaign.name }}</h2>
     </div>
     <div style="text-align:right;font-size:12px;color:#666;">
-      <div>Zambia Reinsurance PLC</div>
+      <div>{{ ORG_NAME }}</div>
       <div>CyberSense awareness programme</div>
       <div>Generated {{ generated_at.strftime('%Y-%m-%d %H:%M') }} UTC</div>
     </div>
@@ -98,7 +98,7 @@
     from an internal awareness exercise. Per-individual data is held separately
     and shared only with the named individual's line manager after three failed
     simulations within a rolling twelve-month window, per the operations document
-    (docs/02_scope_and_operations.md). Distribution outside Zambia Reinsurance PLC
+    (docs/02_scope_and_operations.md). Distribution outside {{ ORG_NAME }}
     requires the CEO's written consent.
   </p>
 </div>

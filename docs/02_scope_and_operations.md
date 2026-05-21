@@ -1,7 +1,7 @@
 # ANNEX A — CyberSense Scope and Operations Document
 
 **Version:** 0.1 (draft, pre-authorization)
-**Owner:** Head of ICT, Zambia Reinsurance PLC
+**Owner:** Head of ICT, {Your Organisation}
 **Last updated:** 2026-05-20
 
 ---
@@ -66,7 +66,7 @@ Any new theme requires Head of ICT sign-off; this list is the standing authoriza
 | Opened timestamp | Pixel hit | 12 months |
 | Clicked timestamp + user-agent + source IP | Click handler | 12 months |
 | Submitted-credentials flag (boolean only) | Landing-page POST handler | 12 months |
-| Reported timestamp | IMAP poll of `phishreport@zamre.co.zm` | 12 months |
+| Reported timestamp | IMAP poll of `phishreport@example.com` | 12 months |
 
 Aggregate (department, month, theme) data retained for 5 years.
 
@@ -78,7 +78,7 @@ Aggregate (department, month, theme) data retained for 5 years.
 
 ## 7. Infrastructure
 
-- Single Ubuntu 22.04 LTS VM inside the Zambia Re network, accessible from internet only on port 443 of the look-alike domain.
+- Single Ubuntu 22.04 LTS VM inside the {your organisation} network, accessible from internet only on port 443 of the look-alike domain.
 - Backup snapshots weekly; logs rotated to encrypted internal storage; both purged on the 12-month retention boundary.
 - Administrative access (SSH + admin web UI) restricted to the ICT Subnet via firewall ACL.
 - All admin actions logged to an append-only audit log accessible to Internal Audit on request.

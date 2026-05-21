@@ -73,7 +73,7 @@ been in single-tenant use at one Zambian reinsurance firm.
 - Backup / restore operational playbook (`docs/12_backup_restore.md`)
 
 ### Known issues
-- Documentation references `Zambia Re` in many places — these will be
+- Documentation references `{your organisation}` in many places — these will be
   parameterised in Phase 1 of the multi-tenant work (see
   `docs/13_saas_roadmap.md`)
 - 11 call sites use the deprecated `datetime.utcnow()`; planned cleanup

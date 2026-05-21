@@ -1,7 +1,7 @@
 # Data Protection Impact Assessment (DPIA) — CyberSense
 
 **Programme:** CyberSense — internal phishing-simulation and cyber-awareness platform
-**Data controller:** Zambia Reinsurance PLC
+**Data controller:** {Your Organisation}
 **Data controller representative:** Head of ICT
 **DPO / DPO acting:** ___________________
 **Document version:** 0.1 (draft for DPO/HR/Legal review)
@@ -31,7 +31,7 @@ Gaps awaiting input are marked with `[DPO TO COMPLETE]`.
 
 ## 1. Programme overview
 
-CyberSense conducts **simulated phishing exercises** against Zambia Re staff
+CyberSense conducts **simulated phishing exercises** against {your organisation} staff
 to measure susceptibility to social-engineering attacks and to deliver
 targeted just-in-time training. The programme operates under written
 authorisation (`docs/01_authorization_memo.md`) and within the operational
@@ -91,7 +91,7 @@ sections 4–5 of the Data Protection Act 2021 is processed.
 ## 3. Purpose
 
 To **measure, reduce, and demonstrably manage** the residual risk that
-Zambia Re staff will be successfully phished by a real attacker. Concrete
+{your organisation} staff will be successfully phished by a real attacker. Concrete
 purposes:
 
 1. Measure baseline susceptibility per department and over time.
@@ -135,8 +135,8 @@ Personal data **explicitly NOT** processed:
 
 | Data subject | In-scope? | Lawful basis (proposed) |
 |---|---|---|
-| Zambia Re permanent employees | Yes | Legitimate interest — security of employer's information assets and of cedant/insured personal data they handle |
-| Zambia Re contractors with `@zamre.co.zm` mailbox | Yes | Same; covered by contractor agreement |
+| {your organisation} permanent employees | Yes | Legitimate interest — security of employer's information assets and of cedant/insured personal data they handle |
+| {your organisation} contractors with `@example.com` mailbox | Yes | Same; covered by contractor agreement |
 | Board members | **No** | Excluded — sensitivity of communications with board outweighs training value |
 | External brokers, cedants, vendors | **No** | Cannot lawfully process for this purpose; out of scope |
 | Customers / insureds | **No** | Out of scope |
@@ -153,7 +153,7 @@ HEADCOUNT — gives the volumetric basis for the LIA balance test in §7.]`
 
 ### 6.1 Proposed lawful basis (Data Protection Act 2021, s.11)
 
-**Legitimate interest** of the controller (Zambia Reinsurance PLC) in
+**Legitimate interest** of the controller ({Your Organisation}) in
 safeguarding its information systems, the personal data of its cedants
 and insureds entrusted to it, and the continuity of its reinsurance
 operations.
@@ -307,7 +307,7 @@ the below.]`
 | # | Risk | Likelihood (L/M/H) | Severity (L/M/H) | Inherent risk | Mitigation | Residual risk |
 |---|---|---|---|---|---|---|
 | 1 | Staff member feels personally targeted / harassed | M | M | Medium | Aggregate reporting; no public shaming; 3-fail threshold; no disciplinary outcomes; opt-out path | Low |
-| 2 | A real attacker observes the look-alike domain and weaponises it | L | H | Medium | Zambia Re owns the domain; SPF/DKIM/DMARC configured; domain renewed annually; SOC monitors | Low |
+| 2 | A real attacker observes the look-alike domain and weaponises it | L | H | Medium | {your organisation} owns the domain; SPF/DKIM/DMARC configured; domain renewed annually; SOC monitors | Low |
 | 3 | Campaign mistaken for real attack — wastes SOC time | M | L | Low-Med | `X-CyberSense-Simulation` header on every send; SOC pre-notified before each launch | Low |
 | 4 | Per-individual data leaked from CyberSense | L | H | Medium | Limited surface (one container, one DB file); Operator-only role for now; on Phase-3 roadmap: encrypt at rest | Medium `[DPO to decide acceptability]` |
 | 5 | Operator credentials compromised | L | H | Medium | Forced first-login password change; password hashing; audit log shows every action; future: MFA on the admin UI | Low-Med |

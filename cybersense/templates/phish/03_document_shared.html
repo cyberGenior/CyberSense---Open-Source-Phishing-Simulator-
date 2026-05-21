@@ -1,0 +1,48 @@
+<!--
+  Template 03 — Document Shared (Medium, generic file-share lure)
+  Subject: A document has been shared with you — please review
+  Test: can staff resist a "shared document" link from an unfamiliar sender?
+-->
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body style="margin:0;font-family:Segoe UI,Arial,sans-serif;color:#222;background:#f5f5f5;">
+<div style="max-width:600px;margin:0 auto;background:#fff;border:1px solid #e1e1e1;">
+
+  <div style="background:#0b5394;color:#fff;padding:14px 22px;">
+    <strong>Secure Document Sharing</strong>
+  </div>
+
+  <div style="padding:24px;">
+    <p>Hi {{ FirstName or "there" }},</p>
+
+    <p>A document has been shared with you for review and acknowledgement.
+       Click below to access the document on the secure portal &mdash; it will
+       be available for the next 48 hours.</p>
+
+    <p style="border:1px solid #d4dbe2;border-radius:6px;padding:14px;background:#f7faff;">
+      <strong>Quarterly_Briefing.docx</strong><br>
+      <span style="font-size:12px;color:#666;">Shared by Operations &middot; 524 KB &middot; Confidential</span>
+    </p>
+
+    <p style="margin:22px 0;">
+      <a href="{{ URL }}"
+         style="background:#0b5394;color:#fff;text-decoration:none;
+                padding:10px 18px;border-radius:3px;font-weight:600;">
+        Open document
+      </a>
+    </p>
+
+    <p style="font-size:12px;color:#666;">
+      Access requires you to sign in with your work credentials.
+      Document expires in 48 hours from the time of this notification.
+    </p>
+
+    <p>Thanks,<br>Document Sharing Service</p>
+  </div>
+
+  <div style="background:#f0f0f0;padding:12px 22px;font-size:11px;color:#777;">
+    This is a secure-sharing notification. Forwarded sharing links are
+    tracked. Do not redistribute.
+  </div>
+</div>
+</body></html>

@@ -23,6 +23,7 @@
   ─────────────────────────────────
       {{ FirstName }}   {{ LastName }}      {{ Email }}
       {{ CampaignName }}   {{ RID }}        {{ ReportMailbox }}
+      {{ ORG_NAME }}     {{ ORG_SHORT }}
       Submitted          → True / False
 
   THE NON-NEGOTIABLE
@@ -37,16 +38,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>
-    {% if Submitted %}Awareness exercise &middot; Zambia Re
-    {% else %}Sample portal &middot; Zambia Re{% endif %}
+    {% if Submitted %}Awareness exercise &middot; {{ ORG_NAME }}
+    {% else %}Sample portal &middot; {{ ORG_NAME }}{% endif %}
   </title>
   <style>
     body { font-family: Segoe UI, Arial, sans-serif; background: #f3f4f6; margin: 0; color: #222; }
     .wrap { max-width: 620px; margin: 50px auto; background: #fff;
             border: 1px solid #e1e5ea; border-radius: 8px; padding: 30px;
             box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-    h1 { margin: 0 0 12px 0; color: #0b3d2e; }
+    h1 { margin: 0 0 12px 0; color: #1d2939; }
     .ok { background: #e6f4ea; border-left: 4px solid #2e8b57;
           padding: 14px 16px; border-radius: 4px; margin: 14px 0; }
     .flag { background: #fde8e8; border-left: 4px solid #c0392b;
@@ -54,7 +56,7 @@
     label { display: block; font-size: 13px; color: #444; margin: 12px 0 4px; }
     input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;
             box-sizing: border-box; font-size: 14px; }
-    button { background: #0b3d2e; color: #fff; border: 0; padding: 10px 18px;
+    button { background: #1d2939; color: #fff; border: 0; padding: 10px 18px;
              border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 15px; }
     .small { font-size: 12px; color: #666; }
   </style>
@@ -68,10 +70,10 @@
            Tell them clearly that this was a simulation, then walk through
            the red flags they should have spotted. -->
 
-      <h1>That was a Zambia Re ICT awareness exercise.</h1>
+      <h1>That was an ICT awareness exercise.</h1>
 
       <div class="ok">
-        <strong>Hi {{ FirstName or "there" }} — nothing you typed was saved.</strong>
+        <strong>Hi {{ FirstName or "there" }} &mdash; nothing you typed was saved.</strong>
         The CyberSense system intentionally discards anything entered on
         simulated forms. No real credentials were captured. No harm done.
       </div>
@@ -79,27 +81,28 @@
       <h3>What this exercise was testing</h3>
       <p>
         You clicked a link in an email and were taken to a page that looked
-        like a real Zambia Re login. In a real attack, anything you typed
+        like a real {{ ORG_NAME }} login. In a real attack, anything you typed
         next would now belong to the attacker. Three red flags you should
         practise spotting:
       </p>
 
       <div class="flag">
-        <strong>Red flag 1 — the URL bar.</strong>
-        Real Zambia Re login pages are reached from inside Outlook or Teams.
-        A login page you arrived at by clicking an email link is suspect by
-        default. Always check the address before typing your password.
+        <strong>Red flag 1 &mdash; the URL bar.</strong>
+        Real login pages reached from inside trusted apps (your e-mail
+        client, your work portal) start there. A login page you arrived at
+        by clicking an email link is suspect by default. Always check the
+        address before typing your password.
       </div>
 
       <div class="flag">
-        <strong>Red flag 2 — the email's tone of urgency.</strong>
+        <strong>Red flag 2 &mdash; the email's tone of urgency.</strong>
         "Acknowledge before the day ends" is a pressure tactic. Real internal
         communications about your account come well in advance, from a named
-        ICT officer, with the option to reply directly.
+        IT officer, with the option to reply directly.
       </div>
 
       <div class="flag">
-        <strong>Red flag 3 — your email was already filled in.</strong>
+        <strong>Red flag 3 &mdash; your email was already filled in.</strong>
         Real sign-in pages don't know who you are until you tell them. A page
         that already has your email is one an attacker built specifically for
         you.
@@ -122,23 +125,17 @@
       </p>
 
     {% else %}
-      <!-- ═══ MODE A — THE LURE ════════════════════════════════════════════
-           Looks like a believable sign-in. The form POSTs to /c/<rid>.
-           Note: NO `action` attribute is needed — the browser POSTs to the
-           current URL, which is /c/<rid> — exactly where the submit handler
-           lives. -->
+      <!-- ═══ MODE A — THE LURE ════════════════════════════════════════════ -->
 
       <h1>Sample sign-in</h1>
       <p class="small">
         Please sign in with your work e-mail to continue. (This is a sample;
-        if you have arrived here unexpectedly, this is part of a Zambia Re
-        ICT awareness exercise.)
+        if you have arrived here unexpectedly, this is part of an ICT
+        awareness exercise.)
       </p>
 
       <form method="post">
         <label for="username">E-mail</label>
-        <!-- Pre-filling the email is a deliberate trick that real attackers use.
-             It feels convenient; it's also a tell. -->
         <input id="username" name="username" type="email"
                value="{{ Email }}" autocomplete="off">
 
@@ -148,7 +145,7 @@
         <p style="margin-top:18px;"><button type="submit">Sign in</button></p>
       </form>
 
-      <p class="small">&copy; Zambia Reinsurance PLC</p>
+      <p class="small">&copy; {{ ORG_NAME }}</p>
     {% endif %}
 
   </div>

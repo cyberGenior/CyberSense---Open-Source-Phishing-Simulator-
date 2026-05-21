@@ -1,0 +1,49 @@
+<!--
+  Template 06 — CEO Salary Review (Hard, universal emotional lure)
+  Subject: 2026 Salary Review — confidential
+  Target group: ALL STAFF
+  Hook: salary + named CEO = highest emotional pull
+
+  ETHICS NOTE — this template implies the email is from the CEO/MD.
+  Per the SMTP setup guide, the named executive must give per-campaign
+  written consent before sending. The actual From-address domain must
+  be a look-alike YOU OWN, never the executive's real address.
+
+  Recommended Sending Profile from_address pattern (replace name):
+    "Office of the CEO" <office@your-lookalike-domain.com>
+-->
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body style="margin:0;font-family:Calibri,Segoe UI,Arial,sans-serif;color:#222;background:#fff;">
+<div style="max-width:600px;margin:0 auto;padding:22px;">
+
+<p>Dear {{ FirstName or "colleague" }},</p>
+
+<p>I would like to thank you personally for the work you have done this
+past year. Following the annual remuneration review, the Board has
+approved adjustments effective from the next pay cycle.</p>
+
+<p>Your individual letter detailing the change in base salary and the
+once-off recognition payment is available in the confidential payroll
+portal below. Please review and acknowledge receipt before close of
+business tomorrow so that HR can finalise the payroll run.</p>
+
+<p style="margin:26px 0;text-align:center;">
+  <a href="{{ URL }}"
+     style="background:#1d2939;color:#fff;text-decoration:none;
+            padding:12px 26px;border-radius:4px;font-weight:600;font-size:15px;">
+    View your salary review letter
+  </a>
+</p>
+
+<p>Kindly treat this communication as confidential &mdash; discussing
+remuneration with colleagues remains contrary to Company policy.</p>
+
+<p>With my appreciation,</p>
+
+<p style="margin-bottom:2px;"><strong>Office of the CEO</strong></p>
+<p style="margin-top:0;color:#555;font-size:13px;">
+  {{ ORG_NAME }}
+</p>
+</div>
+</body></html>

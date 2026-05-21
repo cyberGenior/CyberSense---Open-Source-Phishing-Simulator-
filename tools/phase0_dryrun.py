@@ -22,9 +22,9 @@ def get_or_create_group():
     db.session.add(g)
     db.session.flush()
     targets = [
-        ("aaron.banda@zamre.co.zm", "Aaron", "Banda", "ICT", "Engineer"),
-        ("mwila.phiri@zamre.co.zm", "Mwila", "Phiri", "Finance", "Accountant"),
-        ("chanda.sakala@zamre.co.zm", "Chanda", "Sakala", "Underwriting", "Underwriter"),
+        ("aaron.banda@example.com", "Aaron", "Banda", "ICT", "Engineer"),
+        ("mwila.phiri@example.com", "Mwila", "Phiri", "Finance", "Accountant"),
+        ("chanda.sakala@example.com", "Chanda", "Sakala", "Underwriting", "Underwriter"),
     ]
     for email, first, last, dept, pos in targets:
         db.session.add(Target(group_id=g.id, email=email,
@@ -47,7 +47,7 @@ def get_local_profile():
         return sp
     sp = SendingProfile(
         name="Local SMTP (dev catch)",
-        from_address="ict-servicedesk@zamre-portal.co.zm",
+        from_address="ict-servicedesk@your-org-portal.example.com",
         smtp_host="127.0.0.1", smtp_port=2525, use_tls=False,
     )
     db.session.add(sp)

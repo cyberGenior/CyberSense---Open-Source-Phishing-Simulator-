@@ -1,11 +1,11 @@
 <!--
-  Landing page 04 — M365 / Zambia Re SSO look-alike (HARD difficulty)
+  Landing page 04 — M365 / {{ ORG_NAME }} SSO look-alike (HARD difficulty)
 
   Pairs with any credential-phish template (esp. 01 Password Expiry, 04 Accountant
   Vendor Invoice, 07 MD Salary Review). Tests whether staff can spot a fake login
   page after being lured by a phishing email.
 
-  Visual:  faithful replica of login.microsoftonline.com with Zambia Re tenant
+  Visual:  faithful replica of login.microsoftonline.com with your organisation's tenant
            branding (logo, footer text). Microsoft's brand guidelines permit
            reproduction for security-awareness training as fair use.
 
@@ -19,14 +19,14 @@
   Operator notes — what makes this lesson land:
     The actual training point is the URL BAR. Real Microsoft sign-in always
     happens on login.microsoftonline.com (or login.live.com / login.windows.net).
-    A page on zamre-portal.co.zm — even one that looks identical — is a phish.
+    A page on your-org-portal.example.com — even one that looks identical — is a phish.
     The teaching moment annotates that explicitly.
 -->
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>{% if Submitted %}Awareness exercise · Zambia Re{% else %}Sign in to your account{% endif %}</title>
+<title>{% if Submitted %}Awareness exercise · {{ ORG_NAME }}{% else %}Sign in to your account{% endif %}</title>
 <style>
   /* ---- shared ---- */
   * { box-sizing: border-box; }
@@ -132,7 +132,7 @@
 {% if Submitted %}
 
   <div class="learn-wrap">
-    <h1>That was a Zambia Re ICT awareness exercise.</h1>
+    <h1>That was a {{ ORG_NAME }} ICT awareness exercise.</h1>
 
     <div class="learn-ok">
       <strong>Don't worry — nothing you typed was saved.</strong>
@@ -143,7 +143,7 @@
     <h3>What we just tested</h3>
     <p>
       You clicked a link in an email and were taken to a page that <em>looked</em> like the
-      Microsoft 365 sign-in for Zambia Re. You entered your work password. In a real attack,
+      Microsoft 365 sign-in for {{ ORG_NAME }}. You entered your work password. In a real attack,
       it would now be in a criminal's database — and within minutes a real human would be
       logging into your mailbox, reading your emails, and using your name to redirect a
       reinsurance settlement.
@@ -157,7 +157,7 @@
       <span class="url-good">login.microsoftonline.com</span>,
       <span class="url-good">login.live.com</span>, or
       <span class="url-good">login.windows.net</span>.<br>
-      The page you just used was on <span class="url-bad">zamre-portal.co.zm</span> (or
+      The page you just used was on <span class="url-bad">your-org-portal.example.com</span> (or
       similar). That domain is NOT Microsoft — even if everything below the address bar
       looks identical. Make a habit of checking the address bar before typing your password.
       Every time. Even if the page looks normal.
@@ -165,7 +165,7 @@
 
     <div class="learn-flag">
       <strong>Red flag 2 — no Microsoft Authenticator prompt.</strong>
-      Real Zambia Re sign-in always prompts you to approve the sign-in on your phone
+      Real {{ ORG_NAME }} sign-in always prompts you to approve the sign-in on your phone
       (MFA). If you sign in and the next thing you see is "you're in" — without any
       MFA challenge — something is wrong. A real Microsoft session cannot start without
       the second factor.
@@ -219,7 +219,7 @@
       <div class="ms-card">
         <div class="ms-logo">
           <div class="squares"><span></span><span></span><span></span><span></span></div>
-          <span class="org">Zambia Reinsurance PLC</span>
+          <span class="org">{{ ORG_NAME }}</span>
         </div>
 
         <h1 class="ms-header">Enter password</h1>
@@ -245,7 +245,7 @@
         </form>
 
         <div class="ms-tenant-foot">
-          By signing in, you agree to Zambia Re's
+          By signing in, you agree to {{ ORG_NAME }}'s
           <strong>Acceptable Use Policy</strong>. For sign-in problems,
           contact the ICT Service Desk on ext. 2010.
         </div>

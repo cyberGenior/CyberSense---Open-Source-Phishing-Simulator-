@@ -836,7 +836,7 @@ def preview_template(tmpl_id: int):
     ctx = {
         "FirstName": "Mwila",
         "LastName": "Phiri",
-        "Email": "mwila.phiri@zamre.co.zm",
+        "Email": "mwila.phiri@example.com",
         "Position": "Senior Accountant",
         "Department": "Finance",
         "URL": build_click_url(base_url, sample_rid),
@@ -920,7 +920,7 @@ def preview_landing_page(page_id: int):
     ctx = {
         "FirstName": "Mwila",
         "LastName": "Phiri",
-        "Email": "mwila.phiri@zamre.co.zm",
+        "Email": "mwila.phiri@example.com",
         "CampaignName": "Preview campaign",
         "RID": "PREVIEW-RID",
         "ReportMailbox": current_app.config["REPORT_MAILBOX"],

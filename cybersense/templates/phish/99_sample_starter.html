@@ -13,7 +13,7 @@
   inside double curly braces is replaced with that recipient's data:
 
       {{ FirstName }}   →  "Mwila"
-      {{ Email }}       →  "mwila.phiri@zamre.co.zm"
+      {{ Email }}       →  "mwila.phiri@example.com"
       {{ URL }}         →  "https://your-tunnel.com/c/abc123xyz"  (unique per recipient)
 
   All available variables (full list — see docs/11_authoring_guide.md):
@@ -48,8 +48,8 @@
     <!-- ─── Header band ─── this is where staff first decide whether the
          email is "from someone they trust". Keep it short and matched
          to the persona named in the body signature. -->
-    <div style="background:#0b3d2e;color:#fff;padding:14px 22px;">
-      <strong>Zambia Reinsurance PLC &middot; SAMPLE Department</strong>
+    <div style="background:#1d2939;color:#fff;padding:14px 22px;">
+      <strong>{{ ORG_NAME }} &middot; SAMPLE Department</strong>
     </div>
 
     <!-- ─── Body ─── this is the lure. Three things make a good lure:
@@ -100,7 +100,7 @@
         <span style="color:#0b3d2e;">https://{{ Domain }}/sample-portal</span>
       </p>
 
-      <p>Thank you,<br>SAMPLE Department<br>Zambia Reinsurance PLC</p>
+      <p>Thank you,<br>SAMPLE Department<br>{{ ORG_NAME }}</p>
     </div>
 
     <!-- ─── Footer ─── tiny, low-contrast, plausible. Real emails always

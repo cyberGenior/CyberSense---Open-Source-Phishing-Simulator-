@@ -9,8 +9,8 @@
     different, but only if your relay (and the domain in From) permit it. See
     <code>docs/05_smtp_setup.md</code> for the practical patterns (M365, Google Workspace, SES).
     <br><br>
-    <strong>Critical:</strong> the From-address domain MUST be one Zambia Re owns
-    (e.g. <code>zamre-portal.co.zm</code>). Sending from a domain you don't control
+    <strong>Critical:</strong> the From-address domain MUST be one your organisation owns
+    (e.g. <code>your-org-portal.example.com</code>). Sending from a domain you don't control
     is impersonation — both technically (it will be SPF/DMARC-rejected) and legally.
   </div>
 
@@ -21,9 +21,9 @@
 
     <p><label>From address (what recipients see)<br>
       <input name="from_address" type="email"
-             value="{{ sp.from_address if sp else 'ict-servicedesk@zamre-portal.co.zm' }}"
+             value="{{ sp.from_address if sp else 'ict-helpdesk@your-org-portal.example.com' }}"
              required style="width:100%"></label>
-      <small style="color:#666;">e.g. <code>ict-servicedesk@zamre-portal.co.zm</code></small></p>
+      <small style="color:#666;">e.g. <code>ict-helpdesk@your-org-portal.example.com</code></small></p>
 
     <hr style="margin:18px 0;border:0;border-top:1px solid #eee;">
     <p><strong>SMTP relay (real credentials — never sent to the recipient)</strong></p>
@@ -40,7 +40,7 @@
 
     <p><label>SMTP username (the REAL authenticating account)<br>
       <input name="smtp_username" value="{{ sp.smtp_username if sp else '' }}" style="width:100%"
-             placeholder="juliusm@zamre.co.zm"></label></p>
+             placeholder="ict-admin@example.com"></label></p>
 
     <p><label>SMTP password / app password
       <span style="color:#666;font-weight:normal;">

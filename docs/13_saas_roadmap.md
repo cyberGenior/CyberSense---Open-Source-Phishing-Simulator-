@@ -1,7 +1,7 @@
 # Going public — the SaaS-then-open-source roadmap
 
 This document is the plan for taking CyberSense from "an internal tool that
-Zambia Re uses" to "a public service that anyone can register for, with the
+{your organisation} uses" to "a public service that anyone can register for, with the
 code eventually open-sourced". Read it before any multi-tenant code is
 written — the cost of doing this in the wrong order is high.
 
@@ -15,12 +15,12 @@ and individuals who want to test themselves or their families.
 
 | Dimension | Current state | Target state |
 |---|---|---|
-| **Tenancy** | One tenant (Zambia Re) | Many tenants, each isolated |
+| **Tenancy** | One tenant ({your organisation}) | Many tenants, each isolated |
 | **User model** | One admin, created on first boot | Self-signup; each tenant has owner / operator / viewer roles |
-| **Branding** | Hardcoded Zambia Re green + zamre-portal.co.zm | Configurable per tenant |
+| **Branding** | Hardcoded {your organisation} green + your-org-portal.example.com | Configurable per tenant |
 | **Email sending** | One operator picks a sending profile | Tenant-verified domain + per-tenant rate limits + abuse review |
 | **Hosting** | Laptop + Cloudflare quick-tunnel | Cloud VM + named tunnel + monitoring |
-| **Legal** | One signed memo + draft DPIA for Zambia Re | Terms of Service + Privacy Policy + Acceptable Use Policy + per-tenant DPIA template |
+| **Legal** | One signed memo + draft DPIA for {your organisation} | Terms of Service + Privacy Policy + Acceptable Use Policy + per-tenant DPIA template |
 | **Cost recovery** | None (internal tool) | Donations? Subscription? Open-source self-host? |
 | **Distribution** | One Docker container | Same Docker image, hosted by you (SaaS) + later published on GitHub (self-host) |
 
@@ -76,7 +76,7 @@ under DPA 2021 s.69.
 
 ### Risk 3 — Hosting: laptop-as-platform doesn't scale past you
 
-A laptop with a quick-tunnel works for you running campaigns on Zambia Re.
+A laptop with a quick-tunnel works for you running campaigns on {your organisation}.
 For 10 tenants, each launching one campaign a month, each with 20 staff,
 that's at minimum:
 
@@ -111,13 +111,13 @@ yourself/management before starting the next phase.
 
 ### Phase 0 — Foundation (1 week)
 
-**Ship gate:** the existing Zambia Re tenant works on a real cloud VM with
+**Ship gate:** the existing {your organisation} tenant works on a real cloud VM with
 a named tunnel on a real domain, and there's a daily backup running.
 
 | Task | Effort |
 |---|---|
 | Provision a small cloud VM (DigitalOcean droplet or equivalent) | 2 hours |
-| Register a permanent domain (e.g. `cybersense.zm` or `<yourname>.com`) | 30 min |
+| Register a permanent domain (e.g. `cybersense.local` or `<yourname>.com`) | 30 min |
 | Move the data volume to the VM, set up the named Cloudflare tunnel | 4 hours |
 | Schedule daily backups + offsite copy to S3 / Spaces / Drive | 4 hours |
 | Verify the existing functionality still works from the new home | 4 hours |
@@ -131,14 +131,14 @@ test.
 | Task | Effort |
 |---|---|
 | Add `Organization` model (`id`, `name`, `subdomain`, `created_at`, `branding_json`) | 2 hours |
-| Add `organization_id` column to: `User`, `Campaign`, `Group`, `Target`, `EmailTemplate`, `LandingPage`, `SendingProfile`, `Result`, `Event`, `AuditLog`. Nullable first, backfill to `org_id=1` (Zambia Re), then NOT NULL | 1 day |
+| Add `organization_id` column to: `User`, `Campaign`, `Group`, `Target`, `EmailTemplate`, `LandingPage`, `SendingProfile`, `Result`, `Event`, `AuditLog`. Nullable first, backfill to `org_id=1` ({your organisation}), then NOT NULL | 1 day |
 | Update every query in `admin.py` to filter by `current_user.organization_id` | 1 day |
 | Write a test that creates two orgs and asserts strict isolation | 4 hours |
 | Update Operator Guide and DPIA template to be tenant-aware | 4 hours |
 
 ### Phase 2 — User self-registration (1 week)
 
-**Ship gate:** a stranger can visit `https://cybersense.zm/register`, sign
+**Ship gate:** a stranger can visit `https://cybersense.local/register`, sign
 up with an email, verify it, and land in their own empty tenant.
 
 | Task | Effort |
@@ -148,7 +148,7 @@ up with an email, verify it, and land in their own empty tenant.
 | Password reset flow ("forgot password" link on login) | 4 hours |
 | Account settings page (change email, change password, delete account, invite team members) | 1 day |
 | Role-based access: `owner` (full), `operator` (everything except billing/team), `viewer` (read-only reports) | 1 day |
-| Update `_ensure_default_user` flow — first-boot creates Zambia Re tenant; subsequent boots don't touch users | 2 hours |
+| Update `_ensure_default_user` flow — first-boot creates {your organisation} tenant; subsequent boots don't touch users | 2 hours |
 
 ### Phase 3 — Branding per tenant (1 week)
 
@@ -157,9 +157,9 @@ name, colour, and footer everywhere.
 
 | Task | Effort |
 |---|---|
-| Replace every "Zambia Reinsurance PLC" / "Zambia Re" string in templates with `{{ org.name }}` | 1 day |
+| Replace every "{Your Organisation}" / "{your organisation}" string in templates with `{{ org.name }}` | 1 day |
 | Replace `#0b3d2e` green with a per-org colour read from `branding_json` | 1 day |
-| Replace `zamre-portal.co.zm` with `{{ org.lookalike_domain }}` in templates | 4 hours |
+| Replace `your-org-portal.example.com` with `{{ org.lookalike_domain }}` in templates | 4 hours |
 | Per-org logo upload (or a CSS-grid square placeholder with their initials) | 4 hours |
 | Audit the email-template library: the existing 9 templates are Zambia-Re-specific. Generic versions need writing (paired with the existing ones as "reinsurance industry pack") | 1 day |
 
@@ -174,7 +174,7 @@ verified ownership of the domain in the From address.
 | Per-tenant SES identity creation (AWS API integration) | 1 day |
 | Per-tenant send caps (default 100/day, raisable after manual review) | 4 hours |
 | Manual approval queue for new tenants (admin-only `/admin/superadmin/pending` page) | 4 hours |
-| Abuse reporting endpoint: `phish-report@cybersense.zm` mailbox + a workflow to suspend the offending tenant | 1 day |
+| Abuse reporting endpoint: `phish-report@cybersense.local` mailbox + a workflow to suspend the offending tenant | 1 day |
 | `X-CyberSense-Tenant: <id>` header in every send | 30 min |
 
 ### Phase 5 — Legal + launch (variable)
@@ -210,7 +210,7 @@ The temptation is to start Phase 1 (multi-tenant) immediately because it's
 the obvious code work. Don't. The data-model migration is invasive — every
 table changes — and rolling it back is hard. Do these first:
 
-1. **Phase 0 first** — get to a stable cloud-hosted, named-tunnel, backed-up Zambia Re deployment. You'll spend the rest of the SaaS work iterating on it. If the foundation is wobbly, every later phase is harder.
+1. **Phase 0 first** — get to a stable cloud-hosted, named-tunnel, backed-up {your organisation} deployment. You'll spend the rest of the SaaS work iterating on it. If the foundation is wobbly, every later phase is harder.
 2. **Then Phase 1** — but on a fresh branch, with the test for isolation written FIRST. The risk is one bad query that leaks data between tenants — that's the worst kind of bug because it's silent until someone sues.
 3. **Phase 2 and 3 in parallel** — both small enough to interleave without confusion.
 4. **Phase 4 alone, slowly** — abuse prevention is the highest-stakes work. Don't rush it. Open registration only after a friend who is not you has tried to abuse the test instance and failed.
@@ -231,7 +231,7 @@ proceed" on before I write the code:
 - ☐ Acceptance that the existing 9 Zambia-Re-specific email templates will become a "reinsurance industry pack" and generic versions need writing
 
 Until all six are in place, the right thing for me to do is **stay
-single-tenant Zambia Re and polish what's there**. Going multi-tenant
+single-tenant {your organisation} and polish what's there**. Going multi-tenant
 prematurely creates a half-done thing that's worse than either single-tenant
 or fully multi-tenant.
 
@@ -241,7 +241,7 @@ or fully multi-tenant.
 
 If I were you, I'd do this:
 
-1. **This month** — run Phase 1 of the actual awareness programme on Zambia Re. Get real data. Validate that the product solves the problem before generalising it.
+1. **This month** — run Phase 1 of the actual awareness programme on {your organisation}. Get real data. Validate that the product solves the problem before generalising it.
 2. **Next month** — Phase 0 (move to cloud) + start the lawyer conversation.
 3. **Month 3** — Phase 1–3 (multi-tenant + signup + branding).
 4. **Month 4** — Phase 4 (abuse prevention) + Phase 5 (legal).
@@ -261,7 +261,7 @@ emails without a DPA in place. Any of those ends the project.
 
 Either of these is the right "first step":
 
-- **Path A (operations)** — set up daily backups (already done in this turn), then run the first real Zambia Re campaign so we have production data to architect against.
+- **Path A (operations)** — set up daily backups (already done in this turn), then run the first real {your organisation} campaign so we have production data to architect against.
 - **Path B (architecture)** — write a one-page proof-of-concept Organization model + isolation test on a branch, just to validate the migration shape. No production change.
 
 Tell me which when you're ready.

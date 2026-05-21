@@ -49,12 +49,12 @@ re-used across many templates if the teaching point is the same.
 |---|---|---|
 | `{{ FirstName }}` | Recipient's first name (from Group → Targets) | `Mwila` |
 | `{{ LastName }}` | Recipient's last name | `Phiri` |
-| `{{ Email }}` | Recipient's email address | `mwila.phiri@zamre.co.zm` |
+| `{{ Email }}` | Recipient's email address | `mwila.phiri@example.com` |
 | `{{ Department }}` | Department (HR directory) | `Finance` |
 | `{{ Position }}` | Job title | `Senior Accountant` |
 | `{{ URL }}` | **Per-recipient click URL** — `https://your-tunnel.com/c/<rid>` | unique per recipient |
 | `{{ TrackingURL }}` | Tracking pixel URL — auto-injected, you don't need this | unique per recipient |
-| `{{ Domain }}` | The look-alike domain in CYBERSENSE_DOMAIN env | `zamre-portal.co.zm` |
+| `{{ Domain }}` | The look-alike domain in CYBERSENSE_DOMAIN env | `your-org-portal.example.com` |
 
 Use `{{ FirstName or "Colleague" }}` as a defensive default so recipients
 without a first name in HR data still get a polite greeting.
@@ -66,7 +66,7 @@ without a first name in HR data still get a polite greeting.
 | `{{ FirstName }}`, `{{ LastName }}`, `{{ Email }}` | Same as the email |
 | `{{ CampaignName }}` | The campaign that brought them here (shown in the teaching footer) |
 | `{{ RID }}` | The recipient's unique campaign ID (16-char) |
-| `{{ ReportMailbox }}` | The org phish-report mailbox, e.g. `phishreport@zamre.co.zm` |
+| `{{ ReportMailbox }}` | The org phish-report mailbox, e.g. `phishreport@example.com` |
 | `Submitted` | Boolean — `True` after the form is POSTed, `False` (or undefined) on first GET |
 
 Switch between lure and teaching with `{% if Submitted %} … {% else %} … {% endif %}`.

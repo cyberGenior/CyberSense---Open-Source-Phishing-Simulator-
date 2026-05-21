@@ -20,7 +20,7 @@ Technical controls (email gateway filtering, multi-factor authentication, endpoi
 
 The ICT Department proposes to design, build and operate an **internal phishing-simulation platform ("CyberSense")**, modelled on the open-source Gophish framework, for the exclusive purpose of:
 
-- Measuring Zambia Reinsurance PLC's current susceptibility to common phishing techniques;
+- Measuring {Your Organisation}'s current susceptibility to common phishing techniques;
 - Delivering targeted, just-in-time training to staff who click, submit credentials, or report;
 - Reporting aggregate trends to Executive Management and the Risk Committee on a quarterly basis;
 - Demonstrating to the Pensions and Insurance Authority (PIA), and external auditors, that the Company actively manages cyber human-risk.
@@ -29,12 +29,12 @@ The ICT Department proposes to design, build and operate an **internal phishing-
 
 | Item | Detail |
 |---|---|
-| In scope | All employees and contractors with a `@zamre.co.zm` mailbox |
+| In scope | All employees and contractors with a `@example.com` mailbox |
 | Out of scope | Board members, external brokers, cedants, third-party vendors |
 | Channels | E-mail only (no SMS, no telephone, no in-person social-engineering) |
 | Cadence | One simulated campaign per calendar month, plus an annual baseline |
-| Look-alike domain | A domain registered by Zambia Re itself (e.g. `zamre-portal.co.zm`) — never the brand of a third party |
-| Hosting | On an internal VM within the Zambia Re ICT environment; no third-party SaaS receives staff response data |
+| Look-alike domain | A domain registered by {your organisation} itself (e.g. `your-org-portal.example.com`) — never the brand of a third party |
+| Hosting | On an internal VM within the {your organisation} ICT environment; no third-party SaaS receives staff response data |
 
 ## 4. Data handling and legal basis
 
@@ -76,7 +76,7 @@ Specific commitments:
 |---|---|
 | A staff member feels targeted or harassed | No naming in reports; opt-out list; learning landing page is supportive in tone |
 | A simulation triggers a real incident-response while a real attack is in progress | Pre-send notification to SOC / ICT on-call; documented kill-switch |
-| Look-alike domain is later weaponized by a real attacker | Domain registered in Zambia Re's name, renewed annually, monitored |
+| Look-alike domain is later weaponized by a real attacker | Domain registered in {your organisation}'s name, renewed annually, monitored |
 | Mis-classification of a simulation as a real breach (false positive in regulatory reporting) | All simulation IPs and headers documented; SOC playbook updated |
 
 ## 8. Authorizations requested

@@ -31,7 +31,7 @@ services:
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
       # Branding / domain
-      CYBERSENSE_DOMAIN: ${CYBERSENSE_DOMAIN:-zamre-portal.co.zm}
+      CYBERSENSE_DOMAIN: ${CYBERSENSE_DOMAIN:-your-org-portal.example.com}
       # Public URL the recipients' browsers will be told to use.
       # For quick-tunnel mode: take from `docker compose logs cloudflared`.
       # For named-tunnel mode: set this once to the DNS you've configured.
@@ -39,7 +39,7 @@ services:
       PHISH_PORT: ${PHISH_PORT:-443}
       PHISH_SCHEME: ${PHISH_SCHEME:-https}
       # Reporting
-      REPORT_MAILBOX: ${REPORT_MAILBOX:-phishreport@zamre.co.zm}
+      REPORT_MAILBOX: ${REPORT_MAILBOX:-phishreport@example.com}
       # Optional seed-on-boot — turns the seeded template / landing library on
       CYBERSENSE_SEED_ON_BOOT: ${CYBERSENSE_SEED_ON_BOOT:-0}
       # Kill switch — set to 1 to halt all sends + return 410 on phish endpoints
@@ -70,7 +70,7 @@ services:
   #   A) QUICK TUNNEL (default below) — no account needed, random URL each
   #      restart, no uptime guarantee. Best for first-test or dev.
   #
-  #   B) NAMED TUNNEL — stable URL on a domain Zambia Re owns. Requires a
+  #   B) NAMED TUNNEL — stable URL on a domain {your organisation} owns. Requires a
   #      free Cloudflare account, the domain added there, and a tunnel
   #      created (see docs/08_docker_deploy.md §3). Provide
   #      CLOUDFLARE_TUNNEL_TOKEN in .env.

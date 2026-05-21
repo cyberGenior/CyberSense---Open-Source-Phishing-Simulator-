@@ -84,6 +84,14 @@ def create_app(config_object: Config | None = None) -> Flask:
                                message="Server error. The incident has been logged."), 500
 
     # Health endpoint — exercises the DB so a corrupt DB trips the healthcheck.
+    # Make branding available to every template
+    @app.context_processor
+    def _inject_branding():
+        return {
+            "ORG_NAME": app.config.get("ORG_NAME", "Your Organisation"),
+            "ORG_SHORT": app.config.get("ORG_SHORT", "Your Org"),
+        }
+
     @app.get("/healthz")
     def _healthz():
         try:

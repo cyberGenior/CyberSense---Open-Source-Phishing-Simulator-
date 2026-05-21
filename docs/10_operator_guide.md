@@ -101,8 +101,8 @@ DEFAULT ADMIN USER CREATED
 
 **Admin → Sending profiles → New sending profile.**
 
-For Zambia Re using Microsoft 365, the cleanest pattern is a dedicated
-shared mailbox on a look-alike domain (e.g. `awareness@zamre-portal.co.zm`),
+For {your organisation} using Microsoft 365, the cleanest pattern is a dedicated
+shared mailbox on a look-alike domain (e.g. `awareness@your-org-portal.example.com`),
 authenticated as itself with an App Password. See
 [docs/05_smtp_setup.md](05_smtp_setup.md) for the M365 admin steps and the
 two alternative paths (Google Workspace, Amazon SES).
@@ -112,7 +112,7 @@ Fill the form:
 | Field | What to enter |
 |---|---|
 | Profile name | A label for your reference, e.g. `M365 — awareness mailbox` |
-| From address | What recipients see, e.g. `"IT Service Desk" <ict-helpdesk@zamre-portal.co.zm>` (RFC 5322 — display name in quotes, address in angle brackets) |
+| From address | What recipients see, e.g. `"IT Service Desk" <ict-helpdesk@your-org-portal.example.com>` (RFC 5322 — display name in quotes, address in angle brackets) |
 | SMTP host | `smtp.office365.com` (M365), `smtp.gmail.com` (Workspace), `email-smtp.<region>.amazonaws.com` (SES) |
 | SMTP port | `587` |
 | STARTTLS | ✓ |
@@ -137,8 +137,8 @@ Bulk-add format in the textarea — one per line:
 
 ```
 email,First,Last,Department,Position
-julius.mwanza@zamre.co.zm,Julius,Mwanza,ICT,Engineer
-sarah.banda@zamre.co.zm,Sarah,Banda,Finance,CFO
+julius.mwanza@example.com,Julius,Mwanza,ICT,Engineer
+sarah.banda@example.com,Sarah,Banda,Finance,CFO
 ```
 
 After save, you can mark individuals as **Excluded** (HR opt-out list) without
@@ -188,7 +188,7 @@ is the entire point of running this programme.
 hard architectural rule. If you write your own landing page with a form,
 the backend still discards values — but never write a custom landing that
 asks for a password you intend to log. Re-read
-[docs/04_staff_notice.md](04_staff_notice.md) — Zambia Re's promise to
+[docs/04_staff_notice.md](04_staff_notice.md) — {your organisation}'s promise to
 staff is that nothing they type is recorded.
 
 ### 4.6 Create the Campaign
@@ -277,12 +277,12 @@ container.
 
 ### 5.2 The phish-report mailbox
 
-Watch `phishreport@zamre.co.zm` (or whichever mailbox you configured) for
+Watch `phishreport@example.com` (or whichever mailbox you configured) for
 staff forwards. Manual today; auto-polling is on the Tier 1 roadmap.
 
 For every forward:
 1. Confirm it's a CyberSense simulation (header `X-CyberSense-Simulation: true` confirms)
-2. Reply to the staff member: *"Thanks — that was a Zambia Re simulation. You did the right thing by reporting it. No further action needed."*
+2. Reply to the staff member: *"Thanks — that was a {your organisation} simulation. You did the right thing by reporting it. No further action needed."*
 3. Optionally credit them in the audit log: edit the corresponding Result and mark `reported_at` (no UI for this yet; do it via `flask shell` if you must).
 
 ### 5.3 Closing the campaign

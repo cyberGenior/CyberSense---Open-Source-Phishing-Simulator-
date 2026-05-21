@@ -36,7 +36,12 @@ class Config:
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    CYBERSENSE_DOMAIN = os.environ.get("CYBERSENSE_DOMAIN", "zamre-portal.co.zm")
+    # Branding — single source of truth.
+    # Each deployment sets these in .env. The whole UI and the in-app text
+    # surface these instead of hard-coding any organisation's name.
+    ORG_NAME = os.environ.get("ORG_NAME", "Your Organisation")
+    ORG_SHORT = os.environ.get("ORG_SHORT", ORG_NAME)
+    CYBERSENSE_DOMAIN = os.environ.get("CYBERSENSE_DOMAIN", "cybersense.local")
 
     PHISH_HOST = os.environ.get("PHISH_HOST", "127.0.0.1")
     PHISH_PORT = int(os.environ.get("PHISH_PORT", "5000"))
@@ -45,7 +50,7 @@ class Config:
     ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "change-me-on-first-login")
 
-    REPORT_MAILBOX = os.environ.get("REPORT_MAILBOX", "phishreport@zamre.co.zm")
+    REPORT_MAILBOX = os.environ.get("REPORT_MAILBOX", "phishreport@example.com")
 
     KILLSWITCH_FILE = BASE_DIR / "instance" / "KILLSWITCH"
 

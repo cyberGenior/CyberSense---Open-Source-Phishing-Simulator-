@@ -64,12 +64,12 @@ for a small reinsurance firm:
 
 1. **People view (per-person risk score across campaigns)** — listing every unique target, their cumulative click / submit / report history, and a composite risk score. Lets the Head of ICT see "who needs a 1:1" at a glance. **Built in this round.**
 2. **Pre-launch checklist gate** — before the Launch button activates, the operator must tick: authorisation memo signed (`yes / no`), HR opt-out list applied (`yes / no`), SOC notified (`yes / no`), kill-switch reachable (`yes / no`). The checklist is recorded in the audit log.
-3. **Phish-report IMAP polling** — log into `phishreport@zamre.co.zm` every 60s, parse forwarded simulated mail, auto-mark the corresponding Result as `reported`. Today this state is only available via the `/r/<rid>` beacon link.
+3. **Phish-report IMAP polling** — log into `phishreport@example.com` every 60s, parse forwarded simulated mail, auto-mark the corresponding Result as `reported`. Today this state is only available via the `/r/<rid>` beacon link.
 4. **Department / role aggregate reports (PDF)** — quarterly export for Exec Management with the org-wide trend, department-level breakdown, and zero individual names.
 
 ### Tier 2 — once Tier 1 is live
 
-5. **Outlook "Report Phish" add-in** — single button in Outlook that forwards the email + headers to `phishreport@zamre.co.zm` and tags it as a user report. Removes the friction step.
+5. **Outlook "Report Phish" add-in** — single button in Outlook that forwards the email + headers to `phishreport@example.com` and tags it as a user report. Removes the friction step.
 6. **Adaptive lure selection** — automatic rotation so the same recipient doesn't see the same theme twice in a row. Prevents pattern-matching.
 7. **Just-in-time micro-training** — when a recipient clicks a lure, the landing page shows a 60–90 second video (specific to the lure type) *before* the red-flags page. Increases the chance the lesson sticks.
 8. **Reply-bait support** — BEC simulations where the metric is whether the recipient *replied* to "Hi, are you at your desk?" Currently CyberSense measures click and submit only; reply requires IMAP-based detection.
@@ -78,7 +78,7 @@ for a small reinsurance firm:
 ### Tier 3 — institution-grade
 
 10. **SOC integration** — webhook to Teams / Slack when any Result moves to `reported` — clearly tagged "simulation" so a real attack stays distinguishable.
-11. **Multi-tenant** — one CyberSense instance running awareness programmes for multiple Zambia Re subsidiaries / sister companies with strict isolation.
+11. **Multi-tenant** — one CyberSense instance running awareness programmes for multiple {your organisation} subsidiaries / sister companies with strict isolation.
 12. **Encrypted-at-rest SQLite** — for the audit log + per-recipient data.
 13. **Local-language landing pages** — Bemba / Nyanja learning content for non-English-comfortable staff.
 14. **Regulator-format reporting** — pre-filled PIA ICT Risk Return numbers.
@@ -90,7 +90,7 @@ for a small reinsurance firm:
 
 Generic phishing tools ship templates from US/UK markets — "Bank of America security alert", "DocuSign envelope expired", "Adobe shared a file". Staff in Zambia have never received those in their working lives — they pattern-match those as foreign-junk-mail without thinking.
 
-CyberSense's template library is written in the vocabulary Zambia Re staff
+CyberSense's template library is written in the vocabulary {your organisation} staff
 *do* encounter daily:
 
 - A broker calling a treaty slip "revised" and asking for review by EOD
@@ -110,7 +110,7 @@ that generic templates are not.
 CyberSense was designed by someone in your role, for your company, with your
 threat model in mind, under your regulatory regime, with the explicit
 constraint that **no credentials are ever stored**. It is not a generic tool
-configured for Zambia Re; it is Zambia Re's tool from line one.
+configured for {your organisation}; it is {your organisation}'s tool from line one.
 
 When (not if) Internal Audit reviews the programme, that distinction is the
 difference between a half-day audit and a six-week investigation.

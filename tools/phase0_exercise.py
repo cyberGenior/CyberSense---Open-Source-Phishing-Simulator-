@@ -71,7 +71,7 @@ def main():
             if "full" in label.lower():
                 print(f"    POST /c/{r.rid}  username + password (CANARY)")
                 s, _ = _http("POST", f"/c/{r.rid}",
-                             {"username": "aaron.banda@zamre.co.zm",
+                             {"username": "aaron.banda@example.com",
                               "password": CANARY})
                 print(f"      -> {s}")
                 print(f"    GET /r/{r.rid}  (report)")

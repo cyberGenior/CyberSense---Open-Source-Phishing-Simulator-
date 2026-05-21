@@ -13,7 +13,7 @@ This document is the operator's playbook for the first such cycle.
 
 ## 1. Build role-based groups first
 
-Admin → **Groups & targets** → **New group**, one per role. Suggested groups for Zambia Re:
+Admin → **Groups & targets** → **New group**, one per role. Suggested groups for {your organisation}:
 
 | Group | Targets | Lure template to use |
 |---|---|---|
@@ -26,8 +26,8 @@ Bulk-add format in the targets textarea — one per line:
 
 ```
 email,First,Last,Department,Position
-mwila.phiri@zamre.co.zm,Mwila,Phiri,Finance,Accountant
-sarah.banda@zamre.co.zm,Sarah,Banda,Finance,Senior Accountant
+mwila.phiri@example.com,Mwila,Phiri,Finance,Accountant
+sarah.banda@example.com,Sarah,Banda,Finance,Senior Accountant
 ```
 
 If you maintain the master list in HR's Excel export, paste columns directly.
@@ -80,7 +80,7 @@ Per-role campaigns should fire on the **first business day of the month** so the
 
 ## 4. The MD-impersonation campaign — special handling
 
-The `07 MD Salary Review` template impersonates the MD by **display name** (in the From header) on a domain Zambia Re owns. Outlook renders the display name prominently and most staff will not notice that the underlying domain is `zamre-portal.co.zm` rather than `zamre.co.zm`. That mismatch IS the lesson.
+The `07 MD Salary Review` template impersonates the MD by **display name** (in the From header) on a domain {your organisation} owns. Outlook renders the display name prominently and most staff will not notice that the underlying domain is `your-org-portal.example.com` rather than `example.com`. That mismatch IS the lesson.
 
 ### Non-negotiable before sending this template
 
@@ -89,13 +89,13 @@ The `07 MD Salary Review` template impersonates the MD by **display name** (in t
 
 2. **Sending Profile From-address must include the display name in RFC 5322 format:**
    ```
-   "Christopher Mwale (Managing Director)" <office@zamre-portal.co.zm>
+   "Christopher Mwale (Managing Director)" <office@your-org-portal.example.com>
    ```
    Paste exactly that — quotes around the name, then a space, then the angle-bracketed address.
 
-3. **Defender for Office 365 allowlist.** Add `zamre-portal.co.zm` to the Anti-Phishing policy's "Trusted senders and domains" so simulations pass but real impersonation attempts still quarantine. Without this, Defender will catch your own simulation as an impersonation event and skew the data.
+3. **Defender for Office 365 allowlist.** Add `your-org-portal.example.com` to the Anti-Phishing policy's "Trusted senders and domains" so simulations pass but real impersonation attempts still quarantine. Without this, Defender will catch your own simulation as an impersonation event and skew the data.
 
-4. **Pre-launch SOC notice.** Before sending an MD-impersonation lure, post in the SOC channel: *"Simulation T-60min — MD-impersonation lure, sending from office@zamre-portal.co.zm. Ignore any impersonation alerts citing this address until campaign closes."*
+4. **Pre-launch SOC notice.** Before sending an MD-impersonation lure, post in the SOC channel: *"Simulation T-60min — MD-impersonation lure, sending from office@your-org-portal.example.com. Ignore any impersonation alerts citing this address until campaign closes."*
 
 5. **Tighten the window.** For this specific campaign, use a longer window (120 min) so the natural emotional reaction is spread out — staff calling/messaging each other to "did you see this from the MD?" should be diluted enough to be useful behavioural data.
 
@@ -103,11 +103,11 @@ The `07 MD Salary Review` template impersonates the MD by **display name** (in t
 
 - **Click rate** — emotional susceptibility on a salary lure.
 - **Critical:** **how many staff verify by walking to HR, calling the MD's PA, or replying directly?** This is harder to measure but is the *good* behaviour. Track it via the report-mailbox forward rate + comments.
-- **Time-to-first-report** — does anyone forward the suspicious "MD" email to `phishreport@zamre.co.zm` within minutes? That's your culture metric.
+- **Time-to-first-report** — does anyone forward the suspicious "MD" email to `phishreport@example.com` within minutes? That's your culture metric.
 
 ### What this lure does NOT do
 
-- It does **not** use the MD's real `zamre.co.zm` mailbox.
+- It does **not** use the MD's real `example.com` mailbox.
 - It does **not** store any password staff might type into the landing form.
 - It does **not** result in HR or disciplinary action for staff who click — coaching only, supportive tone.
 

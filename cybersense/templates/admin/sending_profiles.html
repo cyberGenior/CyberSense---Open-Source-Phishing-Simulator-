@@ -18,7 +18,7 @@
         &middot;
         <form method="post" action="{{ url_for('admin.test_sending_profile', sp_id=sp.id) }}" style="display:inline;">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input name="to" type="email" placeholder="your.email@zamre.co.zm" required style="width:200px;">
+          <input name="to" type="email" placeholder="your.email@example.com" required style="width:200px;">
           <button class="btn" type="submit" style="padding:4px 10px;font-size:12px;">Send test</button>
         </form>
         &middot;
