@@ -3,7 +3,14 @@
 Thank you for your interest. CyberSense exists because awareness training
 shouldn't be a luxury for big organisations — please help keep it that way.
 
+CyberSense is maintained by **CyberSense Zambia**. The initial maintainer
+is Julius Mwashibulukwa (juliusmwashibulukwa12@gmail.com,
+[@ZedicExtreme](https://github.com/ZedicExtreme) on GitHub).
+
 This document covers the rules. Read it before opening a pull request.
+Also read [DISCLAIMER.md](DISCLAIMER.md) — by contributing you confirm
+your contribution will not facilitate any use that exceeds the scope
+described there.
 
 ---
 
@@ -65,7 +72,7 @@ See [`cybersense/config.py`](cybersense/config.py) for the existing pattern.
 ## Development setup
 
 ```bash
-git clone https://github.com/YOUR-ORG/cybersense.git
+git clone https://github.com/ZedicExtreme/cybersense.git
 cd cybersense
 python -m venv .venv
 source .venv/bin/activate    # PowerShell: .venv\Scripts\Activate.ps1
@@ -167,7 +174,7 @@ are signed.
 
 ## Reporting bugs
 
-Open a [GitHub issue](https://github.com/YOUR-ORG/cybersense/issues/new)
+Open a [GitHub issue](https://github.com/ZedicExtreme/cybersense/issues/new)
 with:
 
 - What you expected to happen
@@ -202,8 +209,10 @@ PR or a Discussion to coordinate.
 
 ## Maintainers
 
-The current maintainer team is listed at the bottom of
-[README.md](README.md). To join, demonstrate a few merged PRs and we'll
+- **CyberSense Zambia** (publishing entity)
+- **Initial maintainer:** Julius Mwashibulukwa &mdash; [@ZedicExtreme](https://github.com/ZedicExtreme) &mdash; juliusmwashibulukwa12@gmail.com
+
+To join the maintainer team, demonstrate a few merged PRs and we'll
 invite you.
 
 ---

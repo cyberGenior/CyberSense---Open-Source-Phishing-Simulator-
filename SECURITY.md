@@ -1,6 +1,12 @@
 # Security policy
 
-CyberSense is security software. We take vulnerability reports seriously.
+CyberSense is security software. CyberSense Zambia takes vulnerability
+reports seriously.
+
+Before reading this policy, please also read
+[DISCLAIMER.md](DISCLAIMER.md) — reports of *misuse* (someone using
+CyberSense outside its intended scope) go through the same channel as
+vulnerability reports and are handled with equivalent priority.
 
 ---
 
@@ -25,17 +31,20 @@ issue alerts attackers to the vulnerability before there's a fix.
 
 Instead, please use **GitHub's private security advisory mechanism**:
 
-1. Go to https://github.com/YOUR-ORG/cybersense/security/advisories/new
+1. Go to https://github.com/ZedicExtreme/cybersense/security/advisories/new
 2. Submit a draft advisory with details
 
-If that channel is unavailable, email the maintainers at:
+If that channel is unavailable, email the maintainer at:
 
 ```
-security@cybersense.example     ← replace before publication
+juliusmwashibulukwa12@gmail.com
 ```
 
-Use a PGP-encrypted message if you can; the key fingerprint is published
-on the maintainer's GitHub profile page.
+Subject prefix: `[CYBERSENSE-SECURITY]`. Use PGP if you have the
+maintainer's public key (published on the
+[@ZedicExtreme](https://github.com/ZedicExtreme) GitHub profile when
+available); otherwise plain email is acceptable for the initial report
+and we can move to encrypted channels for follow-up.
 
 ---
 

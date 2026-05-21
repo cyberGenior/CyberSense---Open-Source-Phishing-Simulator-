@@ -15,6 +15,14 @@ and the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
   open-core boundary documentation.
 - `docs/14_open_core_split.md` — explicit list of what's in the open core
   vs the commercial premium tier.
+- `DISCLAIMER.md` — controlled-environment / internal-use-only / no-liability
+  statement, with explicit references to the Republic of Zambia's
+  Cyber Security and Cyber Crimes Act No. 2 of 2021.
+- Persistent disclaimer banner visible on every admin page.
+- Disclaimer notice on the login page.
+- Publishing-entity attribution: **CyberSense Zambia** (initial
+  maintainer: Julius Mwashibulukwa).
+- Minimal GitHub Actions CI workflow running the smoke test on push / PR.
 
 ---
 

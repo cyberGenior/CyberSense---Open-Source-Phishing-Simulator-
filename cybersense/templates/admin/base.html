@@ -38,6 +38,12 @@
     .pill.running { background: #ffe9c4; color: #8a5a00; }
     .pill.closed { background: #dde; color: #336; }
     .killswitch { background: #c0392b; color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 12px; }
+    .disclaimer-bar {
+      background: #fff3cd; border-bottom: 1px solid #ffe28a;
+      color: #6b4f00; font-size: 12px; padding: 7px 24px; line-height: 1.5;
+    }
+    .disclaimer-bar strong { color: #5a3e00; }
+    .disclaimer-bar a { color: #5a3e00; text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -58,6 +64,15 @@
     </span>
     {% endif %}
   </header>
+  <div class="disclaimer-bar">
+    <strong>INTERNAL USE ONLY &middot; CONTROLLED ENVIRONMENT</strong> &mdash;
+    CyberSense is for authorised awareness training only. Operating outside
+    the scope set out in the <a href="{{ url_for('admin.docs_view', slug='DISCLAIMER') if false else '#' }}">DISCLAIMER</a>
+    may constitute an offence under the Republic of Zambia's
+    Cyber Security and Cyber Crimes Act No. 2 of 2021 (or your local
+    equivalent). CyberSense Zambia accepts no liability for use outside
+    that scope.
+  </div>
   <nav>
     <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
     <a href="{{ url_for('admin.new_campaign_form') }}">New campaign</a>

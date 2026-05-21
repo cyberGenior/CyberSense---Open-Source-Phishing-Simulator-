@@ -5,6 +5,15 @@
 > would click, and turn every click into a teaching moment — without
 > ever storing a single password.
 
+> ⚠ **READ FIRST — [DISCLAIMER](DISCLAIMER.md):** CyberSense is provided
+> for **internal awareness training in a controlled environment**,
+> against staff your organisation has authorised you in writing to test.
+> Use outside that scope is unlawful in most jurisdictions and
+> specifically prohibited under the Republic of Zambia's
+> Cyber Security and Cyber Crimes Act No. 2 of 2021 (ss.65, 66, 70, 76,
+> 78). **CyberSense Zambia and the contributors accept no liability
+> for use outside the scope set in the [DISCLAIMER](DISCLAIMER.md).**
+
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
 [![Made with Python](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/)
 [![Docker](https://img.shields.io/badge/docker-ready-brightgreen.svg)](docker-compose.yml)
@@ -55,7 +64,7 @@ governance documents in `docs/` are real templates from that deployment.
 ## Quick start — Docker
 
 ```bash
-git clone https://github.com/YOUR-ORG/cybersense.git
+git clone https://github.com/ZedicExtreme/cybersense.git
 cd cybersense
 cp .env.example .env
 # edit .env — set SECRET_KEY and ADMIN_PASSWORD at minimum
@@ -167,8 +176,14 @@ Licensed under the **GNU Affero General Public License v3.0 or later**
 ([LICENSE](LICENSE)).
 
 If the AGPL's source-sharing obligation is incompatible with your
-organisation's policy, a commercial licence is available — contact the
-maintainers.
+organisation's policy, a commercial licence is available — contact:
+
+- **CyberSense Zambia**
+- **Initial maintainer:** Julius Mwashibulukwa
+- **Email:** juliusmwashibulukwa12@gmail.com
+
+See [DISCLAIMER.md](DISCLAIMER.md) for the use restrictions and the
+no-liability statement that apply to every download of this software.
 
 ---
 

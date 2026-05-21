@@ -163,9 +163,13 @@ run awareness training.
 
 **Q: What's the legal entity behind the premium tier?**
 
-To be incorporated when the premium tier launches. The open-source core
-is maintained by the contributor community via this repository,
-independent of any one company.
+**CyberSense Zambia** publishes both the open-source core and the
+premium tier. The open-source core is maintained by the contributor
+community via the public repository; the premium tier is operated by
+CyberSense Zambia under separate commercial terms.
+
+For commercial-licence enquiries:
+**juliusmwashibulukwa12@gmail.com** &middot; subject prefix `[CYBERSENSE-COMMERCIAL]`.
 
 ---
 
