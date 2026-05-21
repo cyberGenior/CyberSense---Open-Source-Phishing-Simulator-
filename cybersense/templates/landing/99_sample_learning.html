@@ -1,0 +1,156 @@
+<!--
+  ═══════════════════════════════════════════════════════════════════════════
+  99 SAMPLE — Starter Landing Page  (study this, then copy to make your own)
+  ═══════════════════════════════════════════════════════════════════════════
+
+  Landing pages have TWO modes, switched by the `Submitted` variable:
+
+      Mode A — pre-submit (the lure):
+        The recipient just clicked the lure link. The page should either
+          (a) show a believable login form that POSTs back to /c/<rid>, OR
+          (b) for click-only campaigns, jump straight to the teaching moment
+              (in which case set capture_submit=False on the landing).
+
+      Mode B — post-submit (the teaching moment):
+        The recipient just submitted the fake form (or, for click-only,
+        clicked through). This is where the LESSON lives. Always annotate
+        the specific red flags they missed, congratulate them on no harm
+        done, and tell them what to do next time.
+
+  Switch between the two with: {% if Submitted %} … {% else %} … {% endif %}
+
+  AVAILABLE LANDING-PAGE VARIABLES
+  ─────────────────────────────────
+      {{ FirstName }}   {{ LastName }}      {{ Email }}
+      {{ CampaignName }}   {{ RID }}        {{ ReportMailbox }}
+      Submitted          → True / False
+
+  THE NON-NEGOTIABLE
+  ───────────────────
+  If your page has a <form>, the operator setting capture_submit=True on
+  this landing makes CyberSense record "submitted: true" as an event.
+  CyberSense intentionally DISCARDS the values typed into any input. This
+  behaviour is hard-wired in cybersense/blueprints/phish.py and verified by
+  the smoke test. Do not work around it. Ever.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>
+    {% if Submitted %}Awareness exercise &middot; Zambia Re
+    {% else %}Sample portal &middot; Zambia Re{% endif %}
+  </title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; background: #f3f4f6; margin: 0; color: #222; }
+    .wrap { max-width: 620px; margin: 50px auto; background: #fff;
+            border: 1px solid #e1e5ea; border-radius: 8px; padding: 30px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    h1 { margin: 0 0 12px 0; color: #0b3d2e; }
+    .ok { background: #e6f4ea; border-left: 4px solid #2e8b57;
+          padding: 14px 16px; border-radius: 4px; margin: 14px 0; }
+    .flag { background: #fde8e8; border-left: 4px solid #c0392b;
+            padding: 12px 14px; border-radius: 4px; margin: 10px 0; font-size: 14px; }
+    label { display: block; font-size: 13px; color: #444; margin: 12px 0 4px; }
+    input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;
+            box-sizing: border-box; font-size: 14px; }
+    button { background: #0b3d2e; color: #fff; border: 0; padding: 10px 18px;
+             border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 15px; }
+    .small { font-size: 12px; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    {% if Submitted %}
+      <!-- ═══ MODE B — THE TEACHING MOMENT ═══════════════════════════════════
+           Triggered after the recipient submits the form (POST /c/<rid>).
+           Tell them clearly that this was a simulation, then walk through
+           the red flags they should have spotted. -->
+
+      <h1>That was a Zambia Re ICT awareness exercise.</h1>
+
+      <div class="ok">
+        <strong>Hi {{ FirstName or "there" }} — nothing you typed was saved.</strong>
+        The CyberSense system intentionally discards anything entered on
+        simulated forms. No real credentials were captured. No harm done.
+      </div>
+
+      <h3>What this exercise was testing</h3>
+      <p>
+        You clicked a link in an email and were taken to a page that looked
+        like a real Zambia Re login. In a real attack, anything you typed
+        next would now belong to the attacker. Three red flags you should
+        practise spotting:
+      </p>
+
+      <div class="flag">
+        <strong>Red flag 1 — the URL bar.</strong>
+        Real Zambia Re login pages are reached from inside Outlook or Teams.
+        A login page you arrived at by clicking an email link is suspect by
+        default. Always check the address before typing your password.
+      </div>
+
+      <div class="flag">
+        <strong>Red flag 2 — the email's tone of urgency.</strong>
+        "Acknowledge before the day ends" is a pressure tactic. Real internal
+        communications about your account come well in advance, from a named
+        ICT officer, with the option to reply directly.
+      </div>
+
+      <div class="flag">
+        <strong>Red flag 3 — your email was already filled in.</strong>
+        Real sign-in pages don't know who you are until you tell them. A page
+        that already has your email is one an attacker built specifically for
+        you.
+      </div>
+
+      <h3>What to do next time</h3>
+      <ol>
+        <li>Don't click. If unsure, open the official app directly and
+            check whether the same notice appears there.</li>
+        <li>Forward the suspicious email to <strong>{{ ReportMailbox }}</strong>,
+            then delete it. Reporting fast is what keeps a real attack small.</li>
+        <li>If you already clicked and entered a password on a real (non-simulated)
+            page, change your password immediately and notify ICT.</li>
+      </ol>
+
+      <p class="small">
+        Campaign reference: {{ CampaignName }} &middot; {{ RID }}<br>
+        No individual is named in management reports. A single failed
+        simulation never results in disciplinary action.
+      </p>
+
+    {% else %}
+      <!-- ═══ MODE A — THE LURE ════════════════════════════════════════════
+           Looks like a believable sign-in. The form POSTs to /c/<rid>.
+           Note: NO `action` attribute is needed — the browser POSTs to the
+           current URL, which is /c/<rid> — exactly where the submit handler
+           lives. -->
+
+      <h1>Sample sign-in</h1>
+      <p class="small">
+        Please sign in with your work e-mail to continue. (This is a sample;
+        if you have arrived here unexpectedly, this is part of a Zambia Re
+        ICT awareness exercise.)
+      </p>
+
+      <form method="post">
+        <label for="username">E-mail</label>
+        <!-- Pre-filling the email is a deliberate trick that real attackers use.
+             It feels convenient; it's also a tell. -->
+        <input id="username" name="username" type="email"
+               value="{{ Email }}" autocomplete="off">
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="off">
+
+        <p style="margin-top:18px;"><button type="submit">Sign in</button></p>
+      </form>
+
+      <p class="small">&copy; Zambia Reinsurance PLC</p>
+    {% endif %}
+
+  </div>
+</body>
+</html>

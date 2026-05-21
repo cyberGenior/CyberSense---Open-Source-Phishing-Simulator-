@@ -1,0 +1,35 @@
+<!--
+  Campaign 2 — HR Salary Notice (Easy, attachment-style)
+  Subject: Salary review notice — {{ FirstName }}
+  Test: emotional/financial lure; can staff resist clicking a "personal" attachment?
+-->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="margin:0;font-family:Segoe UI,Arial,sans-serif;color:#222;background:#fafafa;">
+  <div style="max-width:600px;margin:0 auto;background:#fff;border:1px solid #e1e1e1;">
+    <div style="background:#0b3d2e;color:#fff;padding:14px 22px;">
+      <strong>Zambia Reinsurance PLC · Human Resources</strong>
+    </div>
+    <div style="padding:22px;">
+      <p>Dear {{ FirstName or "Colleague" }},</p>
+      <p>Further to the annual remuneration review, please find your individual
+         salary advice letter attached. The letter is confidential and intended
+         only for the named employee.</p>
+      <p style="border:1px solid #ddd;padding:14px;border-radius:4px;background:#fafafa;">
+        📎 <a href="{{ URL }}" style="color:#0b3d2e;font-weight:600;text-decoration:none;">
+          Salary_Advice_{{ LastName or "Statement" }}_2026.pdf
+        </a><br>
+        <span style="font-size:12px;color:#666;">PDF · 187 KB · Confidential</span>
+      </p>
+      <p>Should you have any questions, please contact your HR Business Partner.</p>
+      <p>Kind regards,<br>
+         Human Resources<br>
+         Zambia Reinsurance PLC</p>
+    </div>
+    <div style="background:#f0f0f0;padding:12px 22px;font-size:11px;color:#777;">
+      Confidential — for the named recipient only.
+    </div>
+  </div>
+</body>
+</html>

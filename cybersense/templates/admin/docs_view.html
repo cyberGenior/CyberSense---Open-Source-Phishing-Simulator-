@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="card">
+  <p style="font-size:12px;color:#888;">
+    <a href="{{ url_for('admin.docs_index') }}">&larr; All documentation</a>
+    &nbsp;&middot;&nbsp; source: <code>docs/{{ filename }}</code>
+  </p>
+</div>
+
+<div class="card docview">
+  {{ content|safe }}
+</div>
+
+<style>
+  .docview h1 { color: #0b3d2e; border-bottom: 2px solid #e1e5ea; padding-bottom: 8px; margin-top: 8px; }
+  .docview h2 { color: #0b3d2e; margin-top: 28px; }
+  .docview h3 { color: #134e3a; margin-top: 22px; }
+  .docview h4 { color: #444; margin-top: 18px; }
+  .docview p, .docview li { font-size: 14px; line-height: 1.6; color: #333; }
+  .docview code {
+    background: #f5f6f7; padding: 1px 5px; border-radius: 3px;
+    font-size: 12px; font-family: Consolas, monospace; color: #8a1c14;
+  }
+  .docview pre {
+    background: #1e1e1e; color: #d4d4d4; padding: 14px 16px; border-radius: 5px;
+    overflow-x: auto; font-size: 12px; line-height: 1.5;
+  }
+  .docview pre code { background: transparent; color: inherit; padding: 0; }
+  .docview table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  .docview th { background: #f0f3f5; text-align: left; padding: 8px 10px; border-bottom: 2px solid #d1d6da; }
+  .docview td { padding: 8px 10px; border-bottom: 1px solid #eee; font-size: 13px; vertical-align: top; }
+  .docview blockquote {
+    border-left: 4px solid #ffb703; padding: 10px 14px; background: #fffaef;
+    color: #555; margin: 14px 0;
+  }
+  .docview a { color: #0b3d2e; }
+  .docview hr { border: 0; border-top: 1px solid #e1e5ea; margin: 22px 0; }
+  .docview ul, .docview ol { padding-left: 24px; }
+</style>
+{% endblock %}

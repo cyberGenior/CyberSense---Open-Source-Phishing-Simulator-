@@ -1,0 +1,52 @@
+# Build context hygiene — keep the image small and avoid leaking secrets.
+
+# Virtual envs (we install in the image)
+.venv/
+venv/
+env/
+
+# Python bytecode + caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local state — must NOT leak into the image
+instance/
+*.sqlite
+*.sqlite3
+*.db
+.env
+.env.local
+.env.*.local
+
+# OS / IDE noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Tunnel binary downloaded for host use — not for the image
+tools/bin/cloudflared.exe
+tools/bin/cloudflared
+
+# README + top-level *.md don't ship with the runtime, but docs/ does
+# (the in-app /admin/docs renders from /app/docs at runtime)
+README.md
+/*.md
+!docs/**
+
+# Git / CI
+.git/
+.gitignore
+.github/
+
+# Local catcher output
+caught_mail/
+logs/
+*.log

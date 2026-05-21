@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">{% if t %}Edit template: {{ t.name }}{% else %}New email template{% endif %}</h2>
+
+  <div style="background:#fff8e1;border-left:4px solid #ffb703;padding:12px 14px;border-radius:4px;font-size:13px;margin-bottom:16px;">
+    <strong>New to authoring?</strong> The fastest path is to open the
+    <code>99 SAMPLE &mdash; Starter template</code> on the
+    <a href="{{ url_for('admin.list_templates') }}">templates list</a> and click
+    <em>edit</em> &mdash; copy its HTML, paste here, change what you need.
+    Full step-by-step walkthrough in <code>docs/11_authoring_guide.md</code>.
+    <br><br>
+    <strong>Tips for an effective lure</strong> &mdash; use the recipient's
+    <code>{{ '{{ FirstName }}' }}</code> for trust, a believable sender persona
+    in the signature, and at least one <strong>&#123;&#123; URL &#125;&#125;</strong>
+    call-to-action. Keep urgency moderate; heavy-handed scare tactics teach
+    staff to spot phish too easily.
+  </div>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p><label>Template name<br>
+      <input name="name" value="{{ t.name if t else '' }}" required style="width:100%"
+             placeholder="e.g. 04 MD Urgent Request"></label></p>
+
+    <p><label>Description (internal note — not sent)<br>
+      <input name="description" value="{{ t.description if t else '' }}" style="width:100%"
+             placeholder="e.g. Hard · BEC reply-bait · Finance only"></label></p>
+
+    <p><label>Subject line (also templatable — supports
+      <code>&#123;&#123; FirstName &#125;&#125;</code> etc.)<br>
+      <input name="subject" value="{{ t.subject if t else '' }}" required style="width:100%"
+             placeholder="e.g. Salary review notice — &#123;&#123; FirstName &#125;&#125;"></label></p>
+
+    <p><label>HTML body<br>
+      <textarea name="html" rows="22" required
+                style="width:100%;font-family:Consolas,monospace;font-size:12px;line-height:1.4;"
+                placeholder="<html><body><p>Dear &#123;&#123; FirstName &#125;&#125;,</p>...<a href='&#123;&#123; URL &#125;&#125;'>Click here</a>...</body></html>">{{ t.html if t else '' }}</textarea></label></p>
+
+    <p><label>Plain-text alternative (optional — for mail clients that don't render HTML)<br>
+      <textarea name="text" rows="6"
+                style="width:100%;font-family:Consolas,monospace;font-size:12px;">{{ t.text or '' if t else '' }}</textarea></label></p>
+
+    <p>
+      <button class="btn" type="submit">Save</button>
+      {% if t %}
+      &nbsp;<a href="{{ url_for('admin.preview_template', tmpl_id=t.id) }}" target="_blank"
+              class="btn" style="background:#1d4e89;text-decoration:none;display:inline-block;">
+        Preview in new tab</a>
+      {% endif %}
+    </p>
+  </form>
+</div>
+{% endblock %}

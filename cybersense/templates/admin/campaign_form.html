@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">New campaign</h2>
+  {% if preselect and (preselect.group_id or preselect.landing_id or preselect.sending_profile_id) %}
+  <div style="background:#e6f4ea;border-left:4px solid #2e8b57;padding:12px 14px;border-radius:4px;font-size:13px;margin-bottom:14px;">
+    Pre-filled from a previous campaign (follow-up workflow). Pick the follow-up template and confirm timing.
+  </div>
+  {% endif %}
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p><label>Name<br><input name="name" required style="width:100%"
+        value="{{ preselect.name_prefix if preselect else '' }}"></label></p>
+    <p><label>Email template<br>
+      <select name="template_id" required>
+        {% for t in templates %}<option value="{{ t.id }}"
+          {% if preselect and preselect.template_id == t.id %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+      </select></label></p>
+    <p><label>Landing page<br>
+      <select name="landing_id" required>
+        {% for l in landings %}<option value="{{ l.id }}"
+          {% if preselect and preselect.landing_id == l.id %}selected{% endif %}>{{ l.name }}</option>{% endfor %}
+      </select></label></p>
+    <p><label>Group (recipients)<br>
+      <select name="group_id" required>
+        {% for g in groups %}<option value="{{ g.id }}"
+          {% if preselect and preselect.group_id == g.id %}selected{% endif %}>{{ g.name }}</option>{% endfor %}
+      </select></label></p>
+    <p><label>Sending profile<br>
+      <select name="sending_profile_id" required>
+        {% for p in profiles %}<option value="{{ p.id }}"
+          {% if preselect and preselect.sending_profile_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+      </select></label></p>
+
+    <hr style="margin:18px 0;border:0;border-top:1px solid #eee;">
+    <p><strong>Timing</strong></p>
+
+    <p><label>Launch at (leave blank for "as soon as I click Launch")<br>
+      <input name="launch_at" type="datetime-local" style="width:260px;">
+      <small style="color:#666;display:block;margin-top:4px;">UTC. e.g. 2026-05-21T08:00 sends at 08:00 UTC on 21 May.</small></label></p>
+
+    <p><label>Send window (minutes)<br>
+      <input name="send_window_minutes" type="number" min="0" max="720" value="60" style="width:120px;">
+      <small style="color:#666;display:block;margin-top:4px;">
+        Each recipient's send time is randomised within this window starting at launch.
+        Recommended: <strong>60–120 min</strong> for a small workspace (e.g. 13 people)
+        so colleagues don't see the same email at the same moment. <code>0</code> = all at once.
+      </small></label></p>
+
+    <p><button class="btn" type="submit">Create</button></p>
+  </form>
+</div>
+{% endblock %}

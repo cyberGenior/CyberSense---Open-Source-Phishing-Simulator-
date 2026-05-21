@@ -1,0 +1,121 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  CyberSense ·  one-command deploy
+#
+#  Services:
+#    cybersense       Flask app + tracking endpoint  (always)
+#    cloudflared      Public HTTPS tunnel to the app (always)
+#    smtp-catcher     Dev-only outbound mail catcher (profile: dev)
+#
+#  Quick start:
+#    cp .env.example .env  (then edit secrets)
+#    docker compose up -d
+#    docker compose logs -f cloudflared    # capture the trycloudflare.com URL
+#    # Put that URL into .env's PHISH_HOST and `docker compose restart cybersense`
+#
+#  For dev with the SMTP catcher (no real mail leaves the box):
+#    docker compose --profile dev up -d
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  cybersense:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cybersense:latest
+    container_name: cybersense
+    restart: unless-stopped
+    environment:
+      # Required
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      # Branding / domain
+      CYBERSENSE_DOMAIN: ${CYBERSENSE_DOMAIN:-zamre-portal.co.zm}
+      # Public URL the recipients' browsers will be told to use.
+      # For quick-tunnel mode: take from `docker compose logs cloudflared`.
+      # For named-tunnel mode: set this once to the DNS you've configured.
+      PHISH_HOST: ${PHISH_HOST:-}
+      PHISH_PORT: ${PHISH_PORT:-443}
+      PHISH_SCHEME: ${PHISH_SCHEME:-https}
+      # Reporting
+      REPORT_MAILBOX: ${REPORT_MAILBOX:-phishreport@zamre.co.zm}
+      # Optional seed-on-boot — turns the seeded template / landing library on
+      CYBERSENSE_SEED_ON_BOOT: ${CYBERSENSE_SEED_ON_BOOT:-0}
+      # Kill switch — set to 1 to halt all sends + return 410 on phish endpoints
+      KILLSWITCH: ${KILLSWITCH:-0}
+    volumes:
+      # SQLite DB + audit log + caught mail
+      - cybersense_data:/app/instance
+      # Backups land HERE — a host-side folder. Survives `docker compose down -v`.
+      # NEVER store this on the cybersense_data volume.
+      - ./backups:/app/backups
+    expose:
+      - "5000"
+    networks:
+      - cybersense_net
+    healthcheck:
+      test: ["CMD-SHELL",
+             "curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:5000/healthz | grep -E '^200$' > /dev/null"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Cloudflare tunnel.
+  #
+  # TWO MODES — choose one by commenting/uncommenting:
+  #
+  #   A) QUICK TUNNEL (default below) — no account needed, random URL each
+  #      restart, no uptime guarantee. Best for first-test or dev.
+  #
+  #   B) NAMED TUNNEL — stable URL on a domain Zambia Re owns. Requires a
+  #      free Cloudflare account, the domain added there, and a tunnel
+  #      created (see docs/08_docker_deploy.md §3). Provide
+  #      CLOUDFLARE_TUNNEL_TOKEN in .env.
+  # ───────────────────────────────────────────────────────────────────────────
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cybersense_cloudflared
+    restart: unless-stopped
+    depends_on:
+      cybersense:
+        condition: service_healthy
+    networks:
+      - cybersense_net
+    # --- Mode A: QUICK TUNNEL (default) ---
+    command: tunnel --no-autoupdate --url http://cybersense:5000
+    # --- Mode B: NAMED TUNNEL (uncomment + set CLOUDFLARE_TUNNEL_TOKEN, then
+    #            comment out the Mode A `command` line above) ---
+    # command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # SMTP catcher — dev/test ONLY (`docker compose --profile dev up`).
+  # Catches outbound mail so nothing leaves the box. Reuses the same image
+  # but runs the catcher script instead of gunicorn.
+  # ───────────────────────────────────────────────────────────────────────────
+  smtp-catcher:
+    image: cybersense:latest
+    container_name: cybersense_smtp_catcher
+    restart: unless-stopped
+    profiles: ["dev"]
+    depends_on:
+      - cybersense
+    entrypoint: []
+    command: ["python", "tools/smtp_catcher.py"]
+    expose:
+      - "2525"
+    volumes:
+      - cybersense_data:/app/instance
+    networks:
+      - cybersense_net
+
+volumes:
+  cybersense_data:
+    name: cybersense_data
+
+networks:
+  cybersense_net:
+    name: cybersense_net
+    driver: bridge

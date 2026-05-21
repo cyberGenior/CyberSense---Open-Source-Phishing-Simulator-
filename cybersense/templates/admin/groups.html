@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">Groups</h2>
+  <p><a href="{{ url_for('admin.new_group') }}" class="btn">New group</a></p>
+  {% if groups %}
+  <table>
+    <tr><th>Name</th><th>Targets</th><th>Excluded</th><th>Actions</th></tr>
+    {% for g in groups %}
+    <tr>
+      <td>{{ g.name }}</td>
+      <td>{{ g.targets|length }}</td>
+      <td>{{ g.targets|selectattr('excluded')|list|length }}</td>
+      <td>
+        <a href="{{ url_for('admin.edit_group', group_id=g.id) }}">edit / add targets</a> ·
+        <form method="post" action="{{ url_for('admin.delete_group', group_id=g.id) }}"
+              style="display:inline;"
+              onsubmit="return confirm('Delete group &quot;{{ g.name }}&quot; and all its targets? Blocked if any campaign uses it.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" style="background:none;border:0;color:#c0392b;cursor:pointer;font-size:14px;padding:0;text-decoration:underline;">delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

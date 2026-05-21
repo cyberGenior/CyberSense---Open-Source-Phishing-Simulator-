@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">{% if lp %}Edit landing page: {{ lp.name }}{% else %}New landing page{% endif %}</h2>
+
+  <div style="background:#fff8e1;border-left:4px solid #ffb703;padding:12px 14px;border-radius:4px;font-size:13px;margin-bottom:16px;">
+    <strong>New to authoring?</strong> Open the
+    <code>99 SAMPLE &mdash; Starter landing</code> on the
+    <a href="{{ url_for('admin.list_landing_pages') }}">landing-pages list</a>
+    and click <em>edit</em> &mdash; the HTML is heavily commented and
+    demonstrates every variable. Full walkthrough in
+    <code>docs/11_authoring_guide.md</code>.
+    <br><br>
+    Use <code>&#123;% if Submitted %&#125;&hellip;&#123;% else %&#125;&hellip;&#123;% endif %&#125;</code>
+    inside the body to switch between the <em>pre-submit lure page</em>
+    (where any form lives) and the <em>teaching moment</em> shown after
+    submit (or, for click-only campaigns, shown immediately on first GET).
+  </div>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p><label>Page name<br>
+      <input name="name" value="{{ lp.name if lp else '' }}" required style="width:100%"
+             placeholder="e.g. 04 BEC — Learning"></label></p>
+
+    <p>
+      <label><input type="checkbox" name="capture_submit"
+        {% if lp and lp.capture_submit %}checked{% endif %}>
+        This page contains a form (the click counts even without submit; the submit
+        counts as a separate event — values are discarded)
+      </label>
+    </p>
+
+    <p><label>Redirect URL after submit (optional — e.g. an internal training video)<br>
+      <input name="redirect_url" value="{{ lp.redirect_url if lp else '' }}" style="width:100%"
+             placeholder="https://intranet.zamre.co.zm/learning/phishing-101"></label></p>
+
+    <p><label>HTML body<br>
+      <textarea name="html" rows="24" required
+                style="width:100%;font-family:Consolas,monospace;font-size:12px;line-height:1.4;">{{ lp.html if lp else '' }}</textarea></label></p>
+
+    <p>
+      <button class="btn" type="submit">Save</button>
+      {% if lp %}
+      &nbsp;<a href="{{ url_for('admin.preview_landing_page', page_id=lp.id) }}" target="_blank"
+              class="btn" style="background:#1d4e89;text-decoration:none;display:inline-block;">
+        Preview (pre-submit)</a>
+      &nbsp;<a href="{{ url_for('admin.preview_landing_page', page_id=lp.id, submitted=1) }}" target="_blank"
+              class="btn" style="background:#1d4e89;text-decoration:none;display:inline-block;">
+        Preview (teaching moment)</a>
+      {% endif %}
+    </p>
+  </form>
+</div>
+{% endblock %}

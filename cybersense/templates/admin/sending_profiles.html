@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">Sending profiles</h2>
+  <p><a href="{{ url_for('admin.new_sending_profile') }}" class="btn">New sending profile</a></p>
+  {% if profiles %}
+  <table>
+    <tr><th>Name</th><th>From address</th><th>SMTP host</th><th>Port</th><th>TLS</th><th>Actions</th></tr>
+    {% for sp in profiles %}
+    <tr>
+      <td>{{ sp.name }}</td>
+      <td><code>{{ sp.from_address }}</code></td>
+      <td>{{ sp.smtp_host }}</td>
+      <td>{{ sp.smtp_port }}</td>
+      <td>{{ 'yes' if sp.use_tls else 'no' }}</td>
+      <td>
+        <a href="{{ url_for('admin.edit_sending_profile', sp_id=sp.id) }}">edit</a>
+        &middot;
+        <form method="post" action="{{ url_for('admin.test_sending_profile', sp_id=sp.id) }}" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input name="to" type="email" placeholder="your.email@zamre.co.zm" required style="width:200px;">
+          <button class="btn" type="submit" style="padding:4px 10px;font-size:12px;">Send test</button>
+        </form>
+        &middot;
+        <form method="post" action="{{ url_for('admin.delete_sending_profile', sp_id=sp.id) }}"
+              style="display:inline;"
+              onsubmit="return confirm('Delete sending profile &quot;{{ sp.name }}&quot;? Blocked if any campaign uses it.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" style="background:none;border:0;color:#c0392b;cursor:pointer;font-size:14px;padding:0;text-decoration:underline;">delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No sending profiles yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

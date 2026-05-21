@@ -1,0 +1,47 @@
+<!--
+  Landing page for attachment-style lures (Campaign 2, HR salary notice).
+  No login form — the click itself is the lesson.
+-->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Awareness exercise · Zambia Re</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; background:#f3f4f6; margin:0; color:#222; }
+  .wrap { max-width:620px; margin:60px auto; background:#fff; border:1px solid #e1e5ea; border-radius:6px; padding:28px; }
+  h1 { color:#0b3d2e; margin-top:0; }
+  .ok { background:#e6f4ea; border-left:4px solid #2e8b57; padding:14px; border-radius:4px; }
+  .flag { background:#fde8e8; border-left:4px solid #c0392b; padding:12px 14px; border-radius:4px; margin:10px 0; font-size:14px; }
+  .small { font-size:12px; color:#666; }
+</style></head>
+<body>
+<div class="wrap">
+  <h1>That was a phishing simulation.</h1>
+  <div class="ok"><strong>Hi {{ FirstName or "there" }} — you clicked a simulated phishing link.</strong>
+    No harm done: nothing was downloaded, no credentials were taken. This is a teaching moment from the
+    Zambia Re ICT Awareness Programme.</div>
+
+  <h3>What this email was testing</h3>
+  <p>This message played on a strong personal hook — <strong>your salary</strong>.
+     That emotional pull is exactly why attackers use HR, payroll and bonus-related lures.</p>
+
+  <div class="flag"><strong>Red flag 1 — the attachment was a link, not a file.</strong>
+    Real PDF attachments are attached. A "PDF" that is actually a hyperlink to an external page
+    is one of the most common malware delivery patterns.</div>
+  <div class="flag"><strong>Red flag 2 — generic greeting on a personal subject.</strong>
+    A real individual salary letter would address you by name throughout, not just at the top.</div>
+  <div class="flag"><strong>Red flag 3 — sender domain.</strong>
+    Confirm HR communications by checking the sender's full address (not just the display name),
+    or by walking to the HR office.</div>
+
+  <h3>What to do next time</h3>
+  <ol>
+    <li>Hover over any "attachment" link to see where it actually goes.</li>
+    <li>If a message about money or HR arrives unexpectedly, verify through a second channel
+        (call HR, walk over, or use Teams chat) before opening anything.</li>
+    <li>Forward suspicious emails to <strong>{{ ReportMailbox }}</strong>.</li>
+  </ol>
+
+  <p class="small">Campaign reference: {{ CampaignName }} · {{ RID }}</p>
+</div>
+</body>
+</html>

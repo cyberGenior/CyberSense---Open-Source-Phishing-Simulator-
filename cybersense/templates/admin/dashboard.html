@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="card">
+  <div class="stat"><div class="n">{{ stats.campaigns }}</div><div class="l">Campaigns</div></div>
+  <div class="stat"><div class="n">{{ stats.groups }}</div><div class="l">Groups</div></div>
+  <div class="stat"><div class="n">{{ stats.targets }}</div><div class="l">Targets</div></div>
+  <div class="stat"><div class="n">{{ stats.templates }}</div><div class="l">Templates</div></div>
+  <div class="stat"><div class="n">{{ stats.landing_pages }}</div><div class="l">Landing pages</div></div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Campaigns</h2>
+  {% if campaigns %}
+  <table>
+    <tr><th>Name</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+    {% for c in campaigns %}
+    <tr>
+      <td><a href="{{ url_for('admin.campaign_detail', campaign_id=c.id) }}">{{ c.name }}</a></td>
+      <td><span class="pill {{ c.status }}">{{ c.status }}</span></td>
+      <td>{{ c.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>
+        <a href="{{ url_for('admin.campaign_detail', campaign_id=c.id) }}">Details</a>
+        &middot;
+        <form method="post" action="{{ url_for('admin.delete_campaign', campaign_id=c.id) }}"
+              style="display:inline;"
+              onsubmit="return confirm('Delete campaign &quot;{{ c.name }}&quot; and all its results? This cannot be undone.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit"
+                  style="background:none;border:0;color:#c0392b;cursor:pointer;font-size:14px;padding:0;text-decoration:underline;">
+            Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p>No campaigns yet. <a href="{{ url_for('admin.new_campaign_form') }}">Create one</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

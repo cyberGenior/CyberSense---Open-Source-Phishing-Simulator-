@@ -1,0 +1,40 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+
+instance/
+*.sqlite
+*.sqlite3
+*.db
+
+.env
+.env.local
+
+.coverage
+.pytest_cache/
+htmlcov/
+
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+logs/
+*.log
+
+# Backups (DB snapshots — never publish to git)
+backups/
+
+# Downloaded binaries
+tools/bin/
+*.exe
+
+# Throwaway diagnostic scripts
+tmp_*.py
+tmp_*.sqlite

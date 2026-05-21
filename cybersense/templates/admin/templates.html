@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">Email templates</h2>
+  <p><a href="{{ url_for('admin.new_template') }}" class="btn">New template</a></p>
+  {% if templates %}
+  <table>
+    <tr><th>Name</th><th>Subject</th><th>Description</th><th>Created</th><th>Actions</th></tr>
+    {% for t in templates %}
+    <tr>
+      <td><strong>{{ t.name }}</strong></td>
+      <td><code style="font-size:12px;">{{ t.subject }}</code></td>
+      <td style="font-size:12px;color:#666;">{{ t.description or '—' }}</td>
+      <td>{{ t.created_at.strftime('%Y-%m-%d') }}</td>
+      <td>
+        <a href="{{ url_for('admin.edit_template', tmpl_id=t.id) }}">edit</a> ·
+        <a href="{{ url_for('admin.preview_template', tmpl_id=t.id) }}" target="_blank">preview</a> ·
+        <form method="post" action="{{ url_for('admin.delete_template', tmpl_id=t.id) }}"
+              style="display:inline;"
+              onsubmit="return confirm('Delete template &quot;{{ t.name }}&quot;? This is blocked if any campaign still references it.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" style="background:none;border:0;color:#c0392b;cursor:pointer;font-size:14px;padding:0;text-decoration:underline;">delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No templates yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Template variables</h3>
+  <p style="font-size:13px;">These placeholders are replaced per recipient when a campaign is launched:</p>
+  <table style="font-size:13px;">
+    <tr><th>Variable</th><th>Replaced with</th></tr>
+    <tr><td><code>&#123;&#123; FirstName &#125;&#125;</code></td><td>recipient first name (HR directory)</td></tr>
+    <tr><td><code>&#123;&#123; LastName &#125;&#125;</code></td><td>recipient last name</td></tr>
+    <tr><td><code>&#123;&#123; Email &#125;&#125;</code></td><td>recipient email address</td></tr>
+    <tr><td><code>&#123;&#123; Department &#125;&#125;</code></td><td>recipient department</td></tr>
+    <tr><td><code>&#123;&#123; Position &#125;&#125;</code></td><td>recipient job title</td></tr>
+    <tr><td><code>&#123;&#123; URL &#125;&#125;</code></td><td>unique per-recipient click URL (use this in your &lt;a href&gt;)</td></tr>
+    <tr><td><code>&#123;&#123; TrackingURL &#125;&#125;</code></td><td>tracking pixel URL (auto-injected, you usually don't need this)</td></tr>
+    <tr><td><code>&#123;&#123; Domain &#125;&#125;</code></td><td>the configured CyberSense look-alike domain</td></tr>
+  </table>
+  <p style="font-size:12px;color:#666;">Any &lt;a&gt; link pointing at the CyberSense domain or a relative path (starting with /) is also auto-rewritten to the per-recipient click URL as a safety net.</p>
+</div>
+{% endblock %}

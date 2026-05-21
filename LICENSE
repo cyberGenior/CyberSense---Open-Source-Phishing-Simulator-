@@ -1,0 +1,62 @@
+CyberSense — phishing-awareness and security-training platform
+Copyright (C) 2026  CyberSense contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public
+License along with this program.  If not, see:
+
+    https://www.gnu.org/licenses/agpl-3.0.html
+
+────────────────────────────────────────────────────────────────────
+SPDX-License-Identifier: AGPL-3.0-or-later
+────────────────────────────────────────────────────────────────────
+
+INSTALL THE FULL LICENSE TEXT BEFORE PUBLISHING THE REPO PUBLICLY
+────────────────────────────────────────────────────────────────────
+
+The GNU AGPL-3.0 license text is required to be distributed with this
+software. To replace this notice with the full license text, run ONE
+of the following depending on your platform:
+
+  PowerShell (Windows):
+    Invoke-WebRequest `
+      -Uri "https://www.gnu.org/licenses/agpl-3.0.txt" `
+      -OutFile LICENSE
+
+  Bash / macOS / Linux:
+    curl -sSL https://www.gnu.org/licenses/agpl-3.0.txt -o LICENSE
+
+If you create the repository through the GitHub web UI and select
+"GNU Affero General Public License v3.0" from the license dropdown
+when initialising, GitHub will populate this file with the full
+official text automatically — that is the recommended path.
+
+────────────────────────────────────────────────────────────────────
+DUAL LICENSING — for commercial use
+────────────────────────────────────────────────────────────────────
+
+The AGPL-3.0 requires that anyone running a modified version of this
+software make their modifications available under the same license.
+That is intentional: it keeps the commons healthy.
+
+If that obligation is incompatible with your organisation's
+requirements, a commercial license is available. Contact the
+maintainers via the address listed in README.md.
+
+────────────────────────────────────────────────────────────────────
+PREMIUM MODULES
+────────────────────────────────────────────────────────────────────
+
+This repository contains the open-source core. Premium modules
+(advanced SaaS multi-tenancy, SSO/SAML, scheduled PDF reports,
+industry template packs, support contracts) are distributed under
+separate commercial terms. See docs/14_open_core_split.md.

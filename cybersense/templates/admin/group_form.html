@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">{% if group %}Group: {{ group.name }}{% else %}New group{% endif %}</h2>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p><label>Group name<br>
+      <input name="name" value="{{ group.name if group else '' }}" required style="width:100%"></label></p>
+
+    <p><label>Add targets (one per line)<br>
+      <textarea name="targets" rows="10" style="width:100%;font-family:Consolas,monospace;font-size:13px;"
+                placeholder="# Format (per line, comma-separated):&#10;# email,First,Last,Department,Position&#10;&#10;julius.mwanza@zamre.co.zm,Julius,Mwanza,ICT,Engineer&#10;cfo@zamre.co.zm,Mwila,Phiri,Finance,CFO">{{ bulk }}</textarea></label></p>
+
+    {% if group %}
+    <p><label><input type="checkbox" name="replace_targets" value="1">
+      Replace the existing target list (otherwise the lines above are ADDED to the current list)</label></p>
+    {% endif %}
+
+    <p><button class="btn" type="submit">{% if group %}Save changes{% else %}Create group{% endif %}</button></p>
+  </form>
+
+  {% if group %}
+  <hr style="margin:24px 0;border:0;border-top:1px solid #eee;">
+  <h3>Current targets ({{ group.targets|length }})</h3>
+  <table>
+    <tr><th>Email</th><th>Name</th><th>Department</th><th>Position</th><th>Excluded</th><th></th></tr>
+    {% for t in group.targets %}
+    <tr style="{% if t.excluded %}opacity:0.5;text-decoration:line-through;{% endif %}">
+      <td>{{ t.email }}</td>
+      <td>{{ t.first_name }} {{ t.last_name }}</td>
+      <td>{{ t.department or '—' }}</td>
+      <td>{{ t.position or '—' }}</td>
+      <td>{{ 'yes' if t.excluded else 'no' }}</td>
+      <td><form method="post" action="{{ url_for('admin.toggle_exclude_target', group_id=group.id, target_id=t.id) }}" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn" type="submit" style="padding:3px 8px;font-size:11px;">
+          {{ 'Re-include' if t.excluded else 'Exclude' }}</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

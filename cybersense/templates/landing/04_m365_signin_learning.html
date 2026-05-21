@@ -1,0 +1,265 @@
+<!--
+  Landing page 04 — M365 / Zambia Re SSO look-alike (HARD difficulty)
+
+  Pairs with any credential-phish template (esp. 01 Password Expiry, 04 Accountant
+  Vendor Invoice, 07 MD Salary Review). Tests whether staff can spot a fake login
+  page after being lured by a phishing email.
+
+  Visual:  faithful replica of login.microsoftonline.com with Zambia Re tenant
+           branding (logo, footer text). Microsoft's brand guidelines permit
+           reproduction for security-awareness training as fair use.
+
+  Safety rail (preserved):
+    - The form POSTs to /c/<rid> as before.
+    - CyberSense's submit handler records only the field NAMES + the boolean
+      "submitted: true" event. It NEVER reads or stores the password value.
+    - Verified by tests/test_smoke.py — a canary password is asserted absent
+      from every DB column.
+
+  Operator notes — what makes this lesson land:
+    The actual training point is the URL BAR. Real Microsoft sign-in always
+    happens on login.microsoftonline.com (or login.live.com / login.windows.net).
+    A page on zamre-portal.co.zm — even one that looks identical — is a phish.
+    The teaching moment annotates that explicitly.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{% if Submitted %}Awareness exercise · Zambia Re{% else %}Sign in to your account{% endif %}</title>
+<style>
+  /* ---- shared ---- */
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #1b1b1b; background: #fff; }
+
+  /* ---- pre-submit (lure) ---- */
+  .ms-bg {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0b3d2e 0%, #134e3a 60%, #1d6649 100%);
+    background-image:
+      radial-gradient(at 20% 30%, rgba(255,183,3,0.10) 0, transparent 50%),
+      radial-gradient(at 80% 70%, rgba(255,255,255,0.08) 0, transparent 55%),
+      linear-gradient(135deg, #0b3d2e 0%, #134e3a 60%, #1d6649 100%);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .ms-card {
+    width: 100%; max-width: 440px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.20);
+    padding: 44px;
+  }
+  .ms-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+  .ms-logo .squares {
+    width: 22px; height: 22px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+  }
+  .ms-logo .squares span { display: block; }
+  .ms-logo .squares span:nth-child(1) { background: #f25022; }
+  .ms-logo .squares span:nth-child(2) { background: #7fba00; }
+  .ms-logo .squares span:nth-child(3) { background: #00a4ef; }
+  .ms-logo .squares span:nth-child(4) { background: #ffb900; }
+  .ms-logo .org { color: #1b1b1b; font-size: 13px; font-weight: 600; }
+  .ms-header { font-size: 24px; font-weight: 600; margin: 0 0 8px; }
+  .ms-prompt-account {
+    display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+    border: 1px solid #d1d1d1; border-radius: 18px; margin: 16px 0 24px;
+    font-size: 13px; width: fit-content; max-width: 100%;
+  }
+  .ms-prompt-account .av {
+    width: 22px; height: 22px; border-radius: 50%; background: #ddd;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 10px; color: #555;
+  }
+  .ms-prompt-account .x {
+    margin-left: 6px; color: #888; cursor: pointer; font-weight: bold;
+  }
+  .ms-subtle { color: #5e5e5e; font-size: 13px; margin: 16px 0 6px; }
+  .ms-input {
+    width: 100%; border: 0; border-bottom: 1px solid #0067b8;
+    padding: 8px 0; font-size: 15px; outline: none;
+    transition: border-color 0.15s;
+  }
+  .ms-input:focus { border-bottom-color: #0067b8; border-bottom-width: 2px; }
+  .ms-link {
+    display: inline-block; margin-top: 12px; color: #0067b8;
+    font-size: 13px; text-decoration: none;
+  }
+  .ms-link:hover { text-decoration: underline; }
+  .ms-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 36px; }
+  .ms-btn {
+    border: 0; padding: 6px 28px; min-width: 108px;
+    background: #0067b8; color: #fff; font-size: 15px; cursor: pointer;
+    font-family: inherit;
+  }
+  .ms-btn.secondary { background: #fff; color: #1b1b1b; border: 1px solid #8a8886; }
+  .ms-btn:hover { background: #005ba1; }
+  .ms-tenant-foot {
+    margin-top: 28px; padding-top: 14px;
+    border-top: 1px solid #f0f0f0;
+    font-size: 11px; color: #777; line-height: 1.5;
+  }
+  .ms-tenant-foot strong { color: #0b3d2e; }
+  .ms-page-foot {
+    margin-top: 24px; display: flex; justify-content: flex-end; gap: 18px;
+    color: #c8d6cf; font-size: 11px;
+  }
+  .ms-page-foot a { color: #c8d6cf; text-decoration: none; }
+
+  /* ---- post-submit (learning) ---- */
+  .learn-wrap {
+    max-width: 720px; margin: 50px auto; padding: 30px;
+    background: #fff; border: 1px solid #e1e5ea; border-radius: 8px;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  .learn-wrap h1 { color: #0b3d2e; margin: 0 0 16px; font-size: 22px; }
+  .learn-ok {
+    background: #e6f4ea; border-left: 4px solid #2e8b57;
+    padding: 14px 16px; border-radius: 4px; margin: 14px 0;
+  }
+  .learn-flag {
+    background: #fde8e8; border-left: 4px solid #c0392b;
+    padding: 12px 14px; border-radius: 4px; margin: 10px 0;
+    font-size: 14px; line-height: 1.5;
+  }
+  .learn-flag strong { color: #8a1c14; }
+  .learn-small { font-size: 12px; color: #666; }
+  .url-bad { color: #c0392b; font-weight: 700; font-family: Consolas, monospace; }
+  .url-good { color: #2e8b57; font-weight: 700; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+
+{% if Submitted %}
+
+  <div class="learn-wrap">
+    <h1>That was a Zambia Re ICT awareness exercise.</h1>
+
+    <div class="learn-ok">
+      <strong>Don't worry — nothing you typed was saved.</strong>
+      The system intentionally discards anything entered in simulated sign-in forms.
+      No real credentials were captured.
+    </div>
+
+    <h3>What we just tested</h3>
+    <p>
+      You clicked a link in an email and were taken to a page that <em>looked</em> like the
+      Microsoft 365 sign-in for Zambia Re. You entered your work password. In a real attack,
+      it would now be in a criminal's database — and within minutes a real human would be
+      logging into your mailbox, reading your emails, and using your name to redirect a
+      reinsurance settlement.
+    </p>
+
+    <h3>The red flags you should have spotted</h3>
+
+    <div class="learn-flag">
+      <strong>Red flag 1 — the URL bar.</strong>
+      Real Microsoft sign-in <em>always</em> happens on one of these domains:<br>
+      <span class="url-good">login.microsoftonline.com</span>,
+      <span class="url-good">login.live.com</span>, or
+      <span class="url-good">login.windows.net</span>.<br>
+      The page you just used was on <span class="url-bad">zamre-portal.co.zm</span> (or
+      similar). That domain is NOT Microsoft — even if everything below the address bar
+      looks identical. Make a habit of checking the address bar before typing your password.
+      Every time. Even if the page looks normal.
+    </div>
+
+    <div class="learn-flag">
+      <strong>Red flag 2 — no Microsoft Authenticator prompt.</strong>
+      Real Zambia Re sign-in always prompts you to approve the sign-in on your phone
+      (MFA). If you sign in and the next thing you see is "you're in" — without any
+      MFA challenge — something is wrong. A real Microsoft session cannot start without
+      the second factor.
+    </div>
+
+    <div class="learn-flag">
+      <strong>Red flag 3 — your email was already filled in.</strong>
+      A real sign-in flow asks for your email first, then your password on a separate page.
+      An attacker who pre-fills your email already knows who you are — because they
+      pulled your address from the email they sent you. That convenience is also a tell.
+    </div>
+
+    <div class="learn-flag">
+      <strong>Red flag 4 — how you got here.</strong>
+      You clicked a link in an email. Real sign-in pages reach you from inside a Microsoft
+      product (Outlook, Teams, the M365 portal) — you start in an app you trust and
+      the app redirects you. If a link from an email drops you straight on a sign-in page,
+      treat it as hostile by default.
+    </div>
+
+    <h3>What to do right now</h3>
+    <ol>
+      <li>
+        <strong>If this had been real</strong> — open Outlook directly (not from the email),
+        change your password, and notify ICT immediately at <strong>{{ ReportMailbox }}</strong>.
+        Today, you don't have to — but if you'd like extra reassurance, you can change your
+        password anyway as a drill.
+      </li>
+      <li>
+        <strong>Forward the original suspicious email</strong> to
+        <strong>{{ ReportMailbox }}</strong> and delete it. The faster you report,
+        the smaller the blast radius if it had been real.
+      </li>
+      <li>
+        <strong>Next time</strong> — check the URL bar before typing your password. Always.
+      </li>
+    </ol>
+
+    <p class="learn-small">
+      Campaign reference: {{ CampaignName }} · {{ RID }}<br>
+      For questions about this awareness programme, contact the Head of ICT.
+      No individual is named in reports to management; a single failed simulation never
+      results in disciplinary action.
+    </p>
+  </div>
+
+{% else %}
+
+  <div class="ms-bg">
+    <div>
+      <div class="ms-card">
+        <div class="ms-logo">
+          <div class="squares"><span></span><span></span><span></span><span></span></div>
+          <span class="org">Zambia Reinsurance PLC</span>
+        </div>
+
+        <h1 class="ms-header">Enter password</h1>
+
+        <div class="ms-prompt-account">
+          <span class="av">{{ FirstName[0]|upper if FirstName else "?" }}</span>
+          <span>{{ Email }}</span>
+          <span class="x" title="Switch account">×</span>
+        </div>
+
+        <form method="post" autocomplete="off">
+          <input type="hidden" name="username" value="{{ Email }}">
+          <label class="ms-subtle" for="pw">Password</label>
+          <input id="pw" class="ms-input" type="password" name="password"
+                 placeholder="Password" autocomplete="off" required autofocus>
+
+          <a href="#" class="ms-link">Forgot my password</a>
+
+          <div class="ms-actions">
+            <button type="button" class="ms-btn secondary">Back</button>
+            <button type="submit" class="ms-btn">Sign in</button>
+          </div>
+        </form>
+
+        <div class="ms-tenant-foot">
+          By signing in, you agree to Zambia Re's
+          <strong>Acceptable Use Policy</strong>. For sign-in problems,
+          contact the ICT Service Desk on ext. 2010.
+        </div>
+      </div>
+
+      <div class="ms-page-foot">
+        <a href="#">Terms of use</a>
+        <a href="#">Privacy &amp; cookies</a>
+        <span>...</span>
+      </div>
+    </div>
+  </div>
+
+{% endif %}
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+{% extends "admin/base.html" %}
+{% block content %}
+
+<div class="card report-actions" style="display:flex;justify-content:space-between;align-items:center;">
+  <div>
+    <a href="{{ url_for('admin.campaign_detail', campaign_id=campaign.id) }}">&larr; Back to campaign</a>
+  </div>
+  <div>
+    <a href="{{ url_for('admin.campaign_export_csv', campaign_id=campaign.id) }}"
+       class="btn" style="background:#1d4e89;text-decoration:none;display:inline-block;">
+      Download CSV
+    </a>
+    <button onclick="window.print()" class="btn" style="margin-left:8px;background:#666;">
+      Print / Save as PDF
+    </button>
+  </div>
+</div>
+
+<div class="card report-page">
+  <div class="report-header">
+    <div>
+      <h1 style="color:#0b3d2e;margin:0 0 4px 0;font-size:24px;">Campaign report</h1>
+      <h2 style="color:#444;margin:0;font-size:18px;font-weight:500;">{{ campaign.name }}</h2>
+    </div>
+    <div style="text-align:right;font-size:12px;color:#666;">
+      <div>Zambia Reinsurance PLC</div>
+      <div>CyberSense awareness programme</div>
+      <div>Generated {{ generated_at.strftime('%Y-%m-%d %H:%M') }} UTC</div>
+    </div>
+  </div>
+
+  <h3 style="border-bottom:1px solid #e1e5ea;padding-bottom:4px;margin-top:24px;">Campaign details</h3>
+  <table class="meta-table">
+    <tr><th>Status</th><td><span class="pill {{ campaign.status }}">{{ campaign.status }}</span></td></tr>
+    <tr><th>Created</th><td>{{ campaign.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</td></tr>
+    <tr><th>Launched</th><td>{{ campaign.launch_at.strftime('%Y-%m-%d %H:%M') if campaign.launch_at else '&mdash;' }} UTC</td></tr>
+    <tr><th>Closed</th><td>{{ campaign.closed_at.strftime('%Y-%m-%d %H:%M') if campaign.closed_at else '&mdash; (still running)' }} UTC</td></tr>
+    <tr><th>Send window</th><td>{{ campaign.send_window_minutes }} min</td></tr>
+    <tr><th>Email template</th><td>{{ campaign.template.name }}</td></tr>
+    <tr><th>Landing page</th><td>{{ campaign.landing.name }}</td></tr>
+    <tr><th>Group</th><td>{{ campaign.group.name }} ({{ metrics.total }} recipient{{ '' if metrics.total == 1 else 's' }})</td></tr>
+    <tr><th>From address</th><td><code>{{ campaign.sending_profile.from_address }}</code></td></tr>
+  </table>
+
+  <h3 style="border-bottom:1px solid #e1e5ea;padding-bottom:4px;margin-top:24px;">Headline metrics</h3>
+  <div class="metric-row">
+    <div class="metric"><div class="n">{{ metrics.delivered }}</div><div class="l">Delivered<br><span class="sub">of {{ metrics.total }} enrolled</span></div></div>
+    <div class="metric"><div class="n">{{ metrics.open_rate }}%</div><div class="l">Open rate<br><span class="sub">{{ metrics.opened }} of {{ metrics.delivered }}</span></div></div>
+    <div class="metric"><div class="n" style="color:#a85a00;">{{ metrics.click_rate }}%</div><div class="l">Click rate<br><span class="sub">{{ metrics.clicked }} of {{ metrics.delivered }}</span></div></div>
+    <div class="metric"><div class="n" style="color:#c0392b;">{{ metrics.submit_rate }}%</div><div class="l">Submit rate<br><span class="sub">{{ metrics.submitted }} of {{ metrics.delivered }}</span></div></div>
+    <div class="metric"><div class="n" style="color:#2e8b57;">{{ metrics.report_rate }}%</div><div class="l">Report rate<br><span class="sub">{{ metrics.reported }} of {{ metrics.delivered }}</span></div></div>
+  </div>
+
+  {% if metrics.pending or metrics.failed %}
+  <p style="font-size:12px;color:#888;">
+    {{ metrics.pending }} pending, {{ metrics.failed }} failed &mdash; not yet counted in rates above.
+  </p>
+  {% endif %}
+
+  <h3 style="border-bottom:1px solid #e1e5ea;padding-bottom:4px;margin-top:24px;">Response timing</h3>
+  <table class="meta-table">
+    <tr><th>First click</th>
+        <td>{{ metrics.first_click_at.strftime('%Y-%m-%d %H:%M:%S') if metrics.first_click_at else '&mdash;' }} UTC
+            <span class="sub">({{ metrics.time_to_first_click or 'no click yet' }} after launch)</span></td></tr>
+    <tr><th>First submit</th>
+        <td>{{ metrics.first_submit_at.strftime('%Y-%m-%d %H:%M:%S') if metrics.first_submit_at else '&mdash;' }} UTC
+            <span class="sub">({{ metrics.time_to_first_submit or 'no submit' }})</span></td></tr>
+    <tr><th>First report</th>
+        <td>{{ metrics.first_report_at.strftime('%Y-%m-%d %H:%M:%S') if metrics.first_report_at else '&mdash;' }} UTC
+            <span class="sub">({{ metrics.time_to_first_report or 'no report yet' }})</span></td></tr>
+  </table>
+  <p style="font-size:12px;color:#666;">
+    <strong>Time-to-first-report</strong> is the leading indicator of SOC readiness:
+    in a real attack, this is how fast someone would have raised the alarm.
+  </p>
+
+  <h3 style="border-bottom:1px solid #e1e5ea;padding-bottom:4px;margin-top:24px;">Department breakdown</h3>
+  {% if depts %}
+  <table>
+    <tr><th>Department</th><th>Recipients</th><th>Clicked</th><th>Click %</th><th>Submit %</th><th>Report %</th></tr>
+    {% for d in depts %}
+    <tr>
+      <td><strong>{{ d.department }}</strong></td>
+      <td>{{ d.total }}</td>
+      <td>{{ d.clicked }}</td>
+      <td>{{ d.click_pct }}%</td>
+      <td>{{ d.submit_pct }}%</td>
+      <td>{{ d.report_pct }}%</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No data.</p>
+  {% endif %}
+
+  <p style="margin-top:30px;font-size:11px;color:#888;border-top:1px solid #eee;padding-top:14px;">
+    <strong>Confidential.</strong> This report contains aggregate behavioural data
+    from an internal awareness exercise. Per-individual data is held separately
+    and shared only with the named individual's line manager after three failed
+    simulations within a rolling twelve-month window, per the operations document
+    (docs/02_scope_and_operations.md). Distribution outside Zambia Reinsurance PLC
+    requires the CEO's written consent.
+  </p>
+</div>
+
+<style>
+  .report-page { padding: 32px 40px; }
+  .report-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .meta-table { width: 100%; font-size: 14px; }
+  .meta-table th { text-align: left; width: 160px; padding: 6px 0; vertical-align: top; color: #555; font-weight: 500; }
+  .meta-table td { padding: 6px 0; }
+  .metric-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0 6px; }
+  .metric { flex: 1 1 130px; padding: 14px; border: 1px solid #e1e5ea; border-radius: 6px; background: #fafbfc; }
+  .metric .n { font-size: 30px; font-weight: 700; color: #0b3d2e; line-height: 1; }
+  .metric .l { font-size: 12px; color: #666; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .sub { text-transform: none; letter-spacing: 0; color: #888; font-size: 11px; }
+  @media print {
+    header, nav, .report-actions { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; border: none; }
+  }
+</style>
+
+{% endblock %}

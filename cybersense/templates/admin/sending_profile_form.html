@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">{% if sp %}Edit sending profile{% else %}New sending profile{% endif %}</h2>
+
+  <div style="background:#fff8e1;border-left:4px solid #ffb703;padding:14px 16px;border-radius:4px;margin-bottom:16px;font-size:13px;">
+    <strong>Look-alike From, real SMTP credentials</strong> — the <em>From address</em> is what the
+    recipient sees; the <em>SMTP username/password</em> authenticate to your relay. They can be
+    different, but only if your relay (and the domain in From) permit it. See
+    <code>docs/05_smtp_setup.md</code> for the practical patterns (M365, Google Workspace, SES).
+    <br><br>
+    <strong>Critical:</strong> the From-address domain MUST be one Zambia Re owns
+    (e.g. <code>zamre-portal.co.zm</code>). Sending from a domain you don't control
+    is impersonation — both technically (it will be SPF/DMARC-rejected) and legally.
+  </div>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p><label>Profile name<br>
+      <input name="name" value="{{ sp.name if sp else '' }}" required style="width:100%"></label></p>
+
+    <p><label>From address (what recipients see)<br>
+      <input name="from_address" type="email"
+             value="{{ sp.from_address if sp else 'ict-servicedesk@zamre-portal.co.zm' }}"
+             required style="width:100%"></label>
+      <small style="color:#666;">e.g. <code>ict-servicedesk@zamre-portal.co.zm</code></small></p>
+
+    <hr style="margin:18px 0;border:0;border-top:1px solid #eee;">
+    <p><strong>SMTP relay (real credentials — never sent to the recipient)</strong></p>
+
+    <p><label>SMTP host<br>
+      <input name="smtp_host" value="{{ sp.smtp_host if sp else '' }}" required style="width:100%"
+             placeholder="smtp.office365.com  or  smtp.gmail.com  or  email-smtp.eu-west-1.amazonaws.com"></label></p>
+
+    <p><label>SMTP port<br>
+      <input name="smtp_port" type="number" value="{{ sp.smtp_port if sp else 587 }}"
+             required style="width:120px"></label>
+      &nbsp;<label style="margin-left:14px;"><input type="checkbox" name="use_tls"
+        {% if (sp and sp.use_tls) or not sp %}checked{% endif %}> STARTTLS</label></p>
+
+    <p><label>SMTP username (the REAL authenticating account)<br>
+      <input name="smtp_username" value="{{ sp.smtp_username if sp else '' }}" style="width:100%"
+             placeholder="juliusm@zamre.co.zm"></label></p>
+
+    <p><label>SMTP password / app password
+      <span style="color:#666;font-weight:normal;">
+        {% if sp %}(leave blank to keep existing){% endif %}</span><br>
+      <input name="smtp_password" type="password" style="width:100%"
+             placeholder="••••••••••••"></label></p>
+
+    <p><button class="btn" type="submit">Save</button></p>
+  </form>
+</div>
+{% endblock %}

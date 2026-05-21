@@ -1,0 +1,88 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">{{ campaign.name }} <span class="pill {{ campaign.status }}">{{ campaign.status }}</span></h2>
+  <p>Template: <strong>{{ campaign.template.name }}</strong> &nbsp;|&nbsp;
+     Landing: <strong>{{ campaign.landing.name }}</strong> &nbsp;|&nbsp;
+     Group: <strong>{{ campaign.group.name }}</strong> &nbsp;|&nbsp;
+     Sender: <strong>{{ campaign.sending_profile.from_address }}</strong></p>
+  <p style="font-size:13px;color:#555;">
+     Created: <strong>{{ campaign.created_at.strftime('%Y-%m-%d %H:%M') }}</strong> UTC
+     &nbsp;|&nbsp; Launch: <strong>{{ campaign.launch_at.strftime('%Y-%m-%d %H:%M') if campaign.launch_at else '—' }}</strong> UTC
+     &nbsp;|&nbsp; Window: <strong>{{ campaign.send_window_minutes }} min</strong>
+     {% if campaign.closed_at %}&nbsp;|&nbsp; Closed: <strong>{{ campaign.closed_at.strftime('%Y-%m-%d %H:%M') }}</strong> UTC{% endif %}
+  </p>
+
+  <div style="display:flex;gap:10px;align-items:center;">
+    {% if campaign.status == 'draft' %}
+    <form method="post" action="{{ url_for('admin.launch', campaign_id=campaign.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn" type="submit">Launch campaign</button>
+    </form>
+    {% elif campaign.status == 'running' %}
+    <form method="post" action="{{ url_for('admin.close', campaign_id=campaign.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn danger" type="submit">Close campaign</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin.delete_campaign', campaign_id=campaign.id) }}"
+          onsubmit="return confirm('Delete campaign &quot;{{ campaign.name }}&quot; and all {{ total }} result row(s)? This cannot be undone.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn danger" type="submit">Delete campaign</button>
+    </form>
+    <a href="{{ url_for('admin.campaign_report', campaign_id=campaign.id) }}"
+       class="btn" style="background:#1d4e89;text-decoration:none;display:inline-flex;align-items:center;">
+      View report
+    </a>
+    {% if non_clicker_count > 0 %}
+    <form method="post" action="{{ url_for('admin.create_followup', campaign_id=campaign.id) }}"
+          onsubmit="return confirm('Create a follow-up group with {{ non_clicker_count }} non-clicker(s) and go to the new-campaign form?');"
+          style="margin-left:auto;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn" type="submit" style="background:#a85a00;">
+        Follow up with {{ non_clicker_count }} non-clicker{{ '' if non_clicker_count == 1 else 's' }} &rarr;
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Results</h3>
+  <div class="stat"><div class="n">{{ total }}</div><div class="l">Total</div></div>
+  <div class="stat"><div class="n">{{ counts['pending'] }}</div><div class="l">Pending</div></div>
+  <div class="stat"><div class="n">{{ counts['sent'] + counts['opened'] + counts['clicked'] + counts['submitted'] }}</div><div class="l">Delivered</div></div>
+  <div class="stat"><div class="n">{{ counts['opened'] + counts['clicked'] + counts['submitted'] }}</div><div class="l">Opened</div></div>
+  <div class="stat"><div class="n">{{ counts['clicked'] + counts['submitted'] }}</div><div class="l">Clicked</div></div>
+  <div class="stat"><div class="n">{{ submitted }}</div><div class="l">Submitted</div></div>
+  <div class="stat"><div class="n">{{ reported }}</div><div class="l">Reported</div></div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Per-recipient detail</h3>
+  <p style="font-size:12px;color:#777;">Names visible to authorised admins only. Reports to management show aggregates only.
+  {% if orphans %}<br><span style="color:#c0392b;">{{ orphans }} historical row(s) reference targets that have since been removed from the directory — shown in italics below.</span>{% endif %}</p>
+  <table>
+    <tr><th>Recipient</th><th>Department</th><th>Status</th><th>Scheduled</th><th>Sent</th><th>Opened</th><th>Clicked</th><th>Submitted</th><th>Reported</th></tr>
+    {% for r in results %}
+    <tr {% if r.target is none %}style="opacity:0.6;font-style:italic;"{% endif %}>
+      <td>
+        {% if r.target %}
+          {{ r.target.first_name }} {{ r.target.last_name }}<br><small>{{ r.target.email }}</small>
+        {% else %}
+          (target removed)<br><small>historical row · rid={{ r.rid[:8] }}…</small>
+        {% endif %}
+      </td>
+      <td>{{ r.target.department if r.target else '—' }}</td>
+      <td><span class="pill {{ r.status }}">{{ r.status }}</span></td>
+      <td>{{ r.scheduled_at.strftime('%H:%M:%S') if r.scheduled_at else '—' }}</td>
+      <td>{{ r.sent_at.strftime('%H:%M:%S') if r.sent_at else '—' }}</td>
+      <td>{{ r.opened_at.strftime('%H:%M') if r.opened_at else '—' }}</td>
+      <td>{{ r.clicked_at.strftime('%H:%M') if r.clicked_at else '—' }}</td>
+      <td>{{ '✓' if r.submitted_at else '—' }}</td>
+      <td>{{ '✓' if r.reported_at else '—' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

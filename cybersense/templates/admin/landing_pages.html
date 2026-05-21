@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">Landing pages</h2>
+  <p><a href="{{ url_for('admin.new_landing_page') }}" class="btn">New landing page</a></p>
+  {% if pages %}
+  <table>
+    <tr><th>Name</th><th>Captures form?</th><th>Redirect after submit</th><th>Created</th><th>Actions</th></tr>
+    {% for lp in pages %}
+    <tr>
+      <td><strong>{{ lp.name }}</strong></td>
+      <td>{{ 'yes (event-only, never values)' if lp.capture_submit else 'no — click-only' }}</td>
+      <td><code style="font-size:11px;">{{ lp.redirect_url or '—' }}</code></td>
+      <td>{{ lp.created_at.strftime('%Y-%m-%d') }}</td>
+      <td>
+        <a href="{{ url_for('admin.edit_landing_page', page_id=lp.id) }}">edit</a> ·
+        <a href="{{ url_for('admin.preview_landing_page', page_id=lp.id) }}" target="_blank">preview (pre-submit)</a> ·
+        <a href="{{ url_for('admin.preview_landing_page', page_id=lp.id, submitted=1) }}" target="_blank">preview (teaching moment)</a> ·
+        <form method="post" action="{{ url_for('admin.delete_landing_page', page_id=lp.id) }}"
+              style="display:inline;"
+              onsubmit="return confirm('Delete landing page &quot;{{ lp.name }}&quot;? Blocked if any campaign uses it.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" style="background:none;border:0;color:#c0392b;cursor:pointer;font-size:14px;padding:0;text-decoration:underline;">delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No landing pages yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Landing-page variables</h3>
+  <table style="font-size:13px;">
+    <tr><th>Variable</th><th>Replaced with</th></tr>
+    <tr><td><code>&#123;&#123; FirstName &#125;&#125;</code></td><td>recipient's first name</td></tr>
+    <tr><td><code>&#123;&#123; LastName &#125;&#125;</code></td><td>recipient's last name</td></tr>
+    <tr><td><code>&#123;&#123; Email &#125;&#125;</code></td><td>recipient's email</td></tr>
+    <tr><td><code>&#123;&#123; CampaignName &#125;&#125;</code></td><td>name of the campaign that delivered this page</td></tr>
+    <tr><td><code>&#123;&#123; RID &#125;&#125;</code></td><td>recipient ID (for the campaign reference shown to the user)</td></tr>
+    <tr><td><code>&#123;&#123; ReportMailbox &#125;&#125;</code></td><td>the org's phish-report mailbox (e.g. phishreport@zamre.co.zm)</td></tr>
+    <tr><td><code>&#123;% if Submitted %&#125;...&#123;% endif %&#125;</code></td><td>render different content before vs after the form is submitted (the "teaching moment")</td></tr>
+  </table>
+  <p style="font-size:12px;color:#666;">
+    <strong>Safety reminder:</strong> If the page contains a form (capture_submit ON), CyberSense records only
+    the <em>event</em> ("submitted: true") and the <em>field names</em>. Field values — passwords, OTPs —
+    are discarded by the server and never written to disk or DB.
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+<!--
+  Campaign 4 — Accountant: "Vendor invoice query" (Medium, financial routine)
+  Subject: Urgent: Outstanding invoice #{{ FirstName }} — vendor escalation
+  Target group: Finance / Accountants
+  Hook: routine vendor escalation that finance staff face daily
+-->
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body style="margin:0;font-family:Calibri,Segoe UI,Arial,sans-serif;color:#222;background:#fff;">
+<div style="max-width:620px;margin:0 auto;padding:22px;">
+<p>Good morning {{ FirstName or "team" }},</p>
+
+<p>I am following up on an outstanding invoice from our supplier <strong>Lusaka Office Supplies Ltd</strong>
+that has now passed 60 days. The vendor has copied the CFO this morning and is threatening to suspend service.</p>
+
+<p>Please confirm receipt and process for payment today — the statement and remittance details
+are on our shared portal:</p>
+
+<p style="margin:22px 0;">
+  <a href="{{ URL }}"
+     style="background:#1d4e89;color:#fff;text-decoration:none;
+            padding:10px 18px;border-radius:3px;font-weight:600;">
+    Open vendor statement &amp; remittance
+  </a>
+</p>
+
+<p>If the bank account on the remittance differs from what you have on file, please follow the
+amended bank details on the portal — the vendor changed banks last week.</p>
+
+<p>Kindly process before EOD so we can close this off.</p>
+
+<p>Thank you,<br>
+<strong>Mwape Sinkala</strong><br>
+Accounts Payable Coordinator<br>
+Lusaka Office Supplies Ltd<br>
+<span style="color:#666;font-size:12px;">accounts@lusaka-office-supplies.com</span></p>
+</div>
+</body></html>

@@ -1,0 +1,117 @@
+<!--
+  ═══════════════════════════════════════════════════════════════════════════
+  99 SAMPLE — Starter Template  (study this, then copy it to make your own)
+  ═══════════════════════════════════════════════════════════════════════════
+
+  This file is deliberately wordy and over-commented because it's meant to
+  TEACH. Real production templates (01–08) are tighter — strip the comments
+  when you copy this for a real campaign.
+
+  HOW JINJA VARIABLES WORK IN CYBERSENSE
+  ───────────────────────────────────────
+  At launch time, CyberSense renders this HTML once per recipient. Anything
+  inside double curly braces is replaced with that recipient's data:
+
+      {{ FirstName }}   →  "Mwila"
+      {{ Email }}       →  "mwila.phiri@zamre.co.zm"
+      {{ URL }}         →  "https://your-tunnel.com/c/abc123xyz"  (unique per recipient)
+
+  All available variables (full list — see docs/11_authoring_guide.md):
+
+      {{ FirstName }}   {{ LastName }}      {{ Email }}
+      {{ Department }}  {{ Position }}
+      {{ URL }}         {{ TrackingURL }}   {{ Domain }}
+
+  THE TWO RULES YOU MUST FOLLOW
+  ──────────────────────────────
+  1. Put {{ URL }} in the href of your call-to-action button. That's the
+     unique-per-recipient click URL. CyberSense tracks every click on it.
+  2. Do NOT include a tracking pixel <img> manually. CyberSense auto-injects
+     it just before </body>. If you put one yourself, you'll get two.
+
+  THE ETHICAL REMINDER
+  ────────────────────
+  This template is a starter for AWARENESS TRAINING. Do not adapt it to
+  collect credentials, impersonate a third party, or do anything else
+  outside the scope set out in docs/01_authorization_memo.md.
+-->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+</head>
+<body style="margin:0;font-family:Segoe UI,Arial,sans-serif;color:#222;background:#f5f5f5;">
+
+  <!-- ─── Outer container ─── keeps width readable on big screens. -->
+  <div style="max-width:600px;margin:0 auto;background:#fff;border:1px solid #e1e1e1;">
+
+    <!-- ─── Header band ─── this is where staff first decide whether the
+         email is "from someone they trust". Keep it short and matched
+         to the persona named in the body signature. -->
+    <div style="background:#0b3d2e;color:#fff;padding:14px 22px;">
+      <strong>Zambia Reinsurance PLC &middot; SAMPLE Department</strong>
+    </div>
+
+    <!-- ─── Body ─── this is the lure. Three things make a good lure:
+           (a) familiar tone for the persona,
+           (b) one clear ask phrased with mild urgency,
+           (c) one big button (the {{ URL }} call-to-action).
+         Avoid heavy capitalisation and exclamation marks — those read as
+         spam to mail gateways AND to alert staff. -->
+    <div style="padding:22px;">
+
+      <p>Dear {{ FirstName or "Colleague" }},</p>
+
+      <p>
+        This is a <strong>SAMPLE</strong> awareness-training message. It is
+        used to teach operators how the variable system works.
+      </p>
+
+      <!-- Demonstrating every variable. Real templates use only what they need. -->
+      <p>
+        Recipient: <strong>{{ FirstName }} {{ LastName }}</strong>
+        ({{ Email }})<br>
+        Department: <strong>{{ Department or "Unknown" }}</strong><br>
+        Position: <strong>{{ Position or "Unknown" }}</strong>
+      </p>
+
+      <p>
+        If you are reading this in production, something has gone wrong —
+        this template should never have been sent to a real recipient. Please
+        contact the Programme Operator and let them know.
+      </p>
+
+      <!-- ─── The call-to-action button ─── the {{ URL }} placeholder is the
+           per-recipient tracking link. CyberSense records every click and
+           routes it to the landing page paired with this campaign. -->
+      <p style="text-align:center;margin:28px 0;">
+        <a href="{{ URL }}"
+           style="background:#0b3d2e;color:#fff;text-decoration:none;
+                  padding:12px 24px;border-radius:4px;font-weight:600;">
+          Acknowledge sample (click to test)
+        </a>
+      </p>
+
+      <!-- ─── Plain-text fallback link ─── many staff don't click buttons.
+           Always provide a copy-pasteable link too — it raises the click
+           rate AND mimics what real attackers do. -->
+      <p style="font-size:12px;color:#666;">
+        If the button does not work, paste this into your browser:<br>
+        <span style="color:#0b3d2e;">https://{{ Domain }}/sample-portal</span>
+      </p>
+
+      <p>Thank you,<br>SAMPLE Department<br>Zambia Reinsurance PLC</p>
+    </div>
+
+    <!-- ─── Footer ─── tiny, low-contrast, plausible. Real emails always
+         have one. The address is the recipient's own — built-in trust signal. -->
+    <div style="background:#f0f0f0;padding:12px 22px;font-size:11px;color:#777;">
+      This message was sent to {{ Email }} as part of the
+      CyberSense awareness programme. <strong>It is a sample — do not act on it.</strong>
+    </div>
+  </div>
+
+  <!-- DO NOT add an <img src="{{ TrackingURL }}"> here.
+       CyberSense auto-injects the tracking pixel before </body>. -->
+</body>
+</html>
