@@ -98,7 +98,10 @@ class Group(db.Model):
     targets = db.relationship("Target", backref="group", cascade="all, delete-orphan")
 
 
-class Target(db.Model):
+class Target(UserMixin, db.Model):
+    """A person in the directory. Doubles as a phishing-simulation
+    recipient AND an LMS learner. Flask-Login uses a prefixed id
+    ('t:<n>') so the same loader can also load User accounts."""
     __tablename__ = "targets"
     id = db.Column(db.Integer, primary_key=True)
     group_id = db.Column(db.Integer, db.ForeignKey("groups.id"), nullable=False)
@@ -108,6 +111,23 @@ class Target(db.Model):
     department = db.Column(db.String(120))
     position = db.Column(db.String(120))
     excluded = db.Column(db.Boolean, default=False)  # opt-out flag (HR)
+
+    # Flask-Login plumbing for the learner portal
+    def get_id(self) -> str:
+        return f"t:{self.id}"
+
+    @property
+    def is_active(self) -> bool:
+        return not self.excluded
+
+    @property
+    def is_learner(self) -> bool:
+        return True
+
+    @property
+    def display_name(self) -> str:
+        n = f"{self.first_name or ''} {self.last_name or ''}".strip()
+        return n or self.email
 
 
 class EmailTemplate(db.Model):
@@ -218,3 +238,132 @@ class AuditLog(db.Model):
     actor = db.Column(db.String(120), nullable=False)
     action = db.Column(db.String(120), nullable=False)
     detail = db.Column(db.Text)
+
+
+# ═════════════════════════════════════════════════════════════════════════
+#  LMS — courses, lessons, quizzes, enrolments
+# ═════════════════════════════════════════════════════════════════════════
+
+LESSON_KINDS = ("article", "video", "quiz", "exam")
+
+ENROLMENT_STATUSES = ("assigned", "in_progress", "completed", "overdue", "withdrawn")
+
+
+class Course(db.Model):
+    __tablename__ = "courses"
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    slug = db.Column(db.String(200), unique=True, nullable=False, index=True)
+    description = db.Column(db.Text)
+    category = db.Column(db.String(80), default="cybersecurity")
+    difficulty = db.Column(db.String(20), default="beginner")  # beginner/intermediate/advanced
+    estimated_minutes = db.Column(db.Integer, default=10)
+    pass_threshold = db.Column(db.Integer, default=80)  # percent on exam lessons
+    published = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_by = db.Column(db.String(80))
+
+    lessons = db.relationship(
+        "Lesson", backref="course", cascade="all, delete-orphan",
+        order_by="Lesson.order_index",
+    )
+    enrolments = db.relationship(
+        "Enrolment", backref="course", cascade="all, delete-orphan",
+    )
+
+
+class Lesson(db.Model):
+    __tablename__ = "lessons"
+    id = db.Column(db.Integer, primary_key=True)
+    course_id = db.Column(db.Integer, db.ForeignKey("courses.id"), nullable=False, index=True)
+    order_index = db.Column(db.Integer, default=0, nullable=False)
+    title = db.Column(db.String(200), nullable=False)
+    slug = db.Column(db.String(200))
+    kind = db.Column(db.String(20), default="article", nullable=False)  # one of LESSON_KINDS
+    body = db.Column(db.Text)              # markdown for article; intro text for quiz
+    video_url = db.Column(db.String(500))  # for kind=video (Phase B)
+    required = db.Column(db.Boolean, default=True, nullable=False)
+    max_attempts = db.Column(db.Integer, default=0)  # 0 = unlimited
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+    questions = db.relationship(
+        "Question", backref="lesson", cascade="all, delete-orphan",
+        order_by="Question.order_index",
+    )
+
+
+class Question(db.Model):
+    __tablename__ = "questions"
+    id = db.Column(db.Integer, primary_key=True)
+    lesson_id = db.Column(db.Integer, db.ForeignKey("lessons.id"), nullable=False, index=True)
+    order_index = db.Column(db.Integer, default=0, nullable=False)
+    text = db.Column(db.Text, nullable=False)
+    kind = db.Column(db.String(20), default="single")  # single | multi | text
+    explanation = db.Column(db.Text)
+
+    options = db.relationship(
+        "Option", backref="question", cascade="all, delete-orphan",
+        order_by="Option.order_index",
+    )
+
+
+class Option(db.Model):
+    __tablename__ = "options"
+    id = db.Column(db.Integer, primary_key=True)
+    question_id = db.Column(db.Integer, db.ForeignKey("questions.id"), nullable=False, index=True)
+    order_index = db.Column(db.Integer, default=0, nullable=False)
+    text = db.Column(db.String(500), nullable=False)
+    is_correct = db.Column(db.Boolean, default=False, nullable=False)
+
+
+class Enrolment(db.Model):
+    __tablename__ = "enrolments"
+    id = db.Column(db.Integer, primary_key=True)
+    target_id = db.Column(db.Integer, db.ForeignKey("targets.id"), nullable=False, index=True)
+    course_id = db.Column(db.Integer, db.ForeignKey("courses.id"), nullable=False, index=True)
+    assigned_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    assigned_by = db.Column(db.String(80))
+    due_at = db.Column(db.DateTime)
+    completed_at = db.Column(db.DateTime)
+    score = db.Column(db.Integer)            # 0..100, set on completion
+    status = db.Column(db.String(20), default="assigned", nullable=False)
+
+    target = db.relationship("Target", backref="enrolments")
+    lesson_progresses = db.relationship(
+        "LessonProgress", backref="enrolment", cascade="all, delete-orphan",
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint("target_id", "course_id", name="uq_enrol_target_course"),
+    )
+
+
+class LessonProgress(db.Model):
+    __tablename__ = "lesson_progresses"
+    id = db.Column(db.Integer, primary_key=True)
+    enrolment_id = db.Column(db.Integer, db.ForeignKey("enrolments.id"), nullable=False, index=True)
+    lesson_id = db.Column(db.Integer, db.ForeignKey("lessons.id"), nullable=False)
+    started_at = db.Column(db.DateTime)
+    completed_at = db.Column(db.DateTime)
+    score = db.Column(db.Integer)         # 0..100 for quizzes; None for articles
+    attempts = db.Column(db.Integer, default=0, nullable=False)
+
+    quiz_attempts = db.relationship(
+        "QuizAttempt", backref="lesson_progress", cascade="all, delete-orphan",
+        order_by="QuizAttempt.id",
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint("enrolment_id", "lesson_id", name="uq_lprog_enrol_lesson"),
+    )
+
+
+class QuizAttempt(db.Model):
+    __tablename__ = "quiz_attempts"
+    id = db.Column(db.Integer, primary_key=True)
+    lesson_progress_id = db.Column(db.Integer, db.ForeignKey("lesson_progresses.id"), nullable=False)
+    started_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    completed_at = db.Column(db.DateTime)
+    score = db.Column(db.Integer)         # 0..100
+    passed = db.Column(db.Boolean, default=False)
+    answers_json = db.Column(db.Text)     # JSON of selected option IDs per question

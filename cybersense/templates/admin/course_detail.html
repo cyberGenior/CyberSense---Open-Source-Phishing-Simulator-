@@ -1,0 +1,80 @@
+{% extends "admin/base.html" %}
+{% block content %}
+
+<div class="card">
+  <p class="small mt-0">
+    <a href="{{ url_for('admin.list_courses') }}">&larr; All courses</a>
+  </p>
+  <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+    <div style="flex:1;min-width:240px;">
+      <h2 style="margin:0 0 6px;">{{ course.title }}</h2>
+      <p class="muted small mt-0 mb-0">
+        {{ course.description or '' }}
+      </p>
+      <p class="small muted">
+        {{ course.category }} &middot; {{ course.difficulty }} &middot;
+        {{ course.estimated_minutes }} min &middot;
+        pass threshold {{ course.pass_threshold }}%
+        &middot;
+        {% if course.published %}
+          <span class="pill reported">Published</span>
+        {% else %}
+          <span class="pill draft">Draft</span>
+        {% endif %}
+      </p>
+    </div>
+    <div class="btn-row">
+      <a href="{{ url_for('admin.edit_course', course_id=course.id) }}" class="btn secondary">Edit course</a>
+      <a href="{{ url_for('admin.course_enrolments', course_id=course.id) }}" class="btn">Enrolments &amp; learners</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Lessons</h3>
+  <p class="muted small mt-0">
+    Lessons play in order. Required lessons must be completed for the course
+    to count as finished. Quiz scores are recorded; exam scores must clear the
+    pass threshold.
+  </p>
+
+  {% if course.lessons %}
+  <div class="row-list">
+    {% for lesson in course.lessons %}
+    <div class="row-item">
+      <div class="row-icon">{{ loop.index }}</div>
+      <div class="row-body">
+        <a href="{{ url_for('admin.edit_lesson', course_id=course.id, lesson_id=lesson.id) }}"
+           class="row-title">{{ lesson.title }}</a>
+        <div class="row-meta">
+          <span class="pill {{ 'reported' if lesson.kind == 'article' else 'opened' if lesson.kind == 'quiz' else 'clicked' }}">{{ lesson.kind }}</span>
+          {% if lesson.kind in ('quiz', 'exam') %}
+            &middot; {{ lesson.questions|length }} question{{ '' if lesson.questions|length == 1 else 's' }}
+          {% endif %}
+          {% if not lesson.required %}
+            &middot; <span class="muted">optional</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="row-aside">
+        <form method="post"
+              action="{{ url_for('admin.delete_lesson', course_id=course.id, lesson_id=lesson.id) }}"
+              onsubmit="return confirm('Delete lesson &quot;{{ lesson.title }}&quot;?');"
+              style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn-link-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No lessons yet.</p>
+  {% endif %}
+
+  <p class="mt-3">
+    <a href="{{ url_for('admin.new_lesson', course_id=course.id) }}" class="btn">Add lesson</a>
+  </p>
+</div>
+
+{% endblock %}

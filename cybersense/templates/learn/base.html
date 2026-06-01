@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>{% block title %}Learning portal &middot; {{ ORG_NAME }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  <style>
+    /* Learner shell — softer than admin, slightly larger reading width */
+    .learn-header {
+      background: var(--bg-elev-1); border-bottom: 1px solid var(--border);
+      padding: 14px 22px; display: flex; align-items: center; gap: 14px;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .learn-header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+    .learn-header .sub { color: var(--text-muted); font-size: 12px; margin-left: 4px; }
+    .learn-header .right { margin-left: auto; font-size: 13px; color: var(--text-muted); }
+    .learn-header a { color: var(--text-muted); text-decoration: none; }
+    .learn-header a:hover { color: var(--text); }
+    .learn-header .signout { color: var(--danger); font-weight: 600; margin-left: 14px; }
+
+    .learn-main { max-width: 820px; margin: 0 auto; padding: 22px 18px 60px; }
+
+    .progress-row {
+      background: var(--bg-elev-1); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 16px 18px; margin: 0 0 12px;
+      display: block; text-decoration: none; color: var(--text);
+      transition: border-color .15s ease;
+    }
+    .progress-row:hover { border-color: var(--accent); text-decoration: none; }
+    .progress-row .title { font-size: 15px; font-weight: 600; margin: 0; }
+    .progress-row .desc { font-size: 13px; color: var(--text-muted); margin: 4px 0 10px; }
+    .bar { background: var(--bg-elev-2); height: 6px; border-radius: 999px; overflow: hidden; }
+    .bar > div { background: var(--accent); height: 100%; transition: width .25s ease; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px;
+                      color: var(--text-muted); margin-top: 6px; }
+
+    .lesson-row {
+      display: flex; gap: 14px; align-items: center; padding: 14px 16px;
+      border: 1px solid var(--border-soft); border-radius: var(--r-md);
+      margin-bottom: 8px; background: var(--bg-elev-1);
+      text-decoration: none; color: var(--text);
+    }
+    .lesson-row:hover { border-color: var(--accent); text-decoration: none; }
+    .lesson-row .num {
+      width: 30px; height: 30px; border-radius: var(--r-pill);
+      background: var(--bg-elev-2); color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center;
+      flex: 0 0 auto; font-weight: 700; font-size: 13px;
+    }
+    .lesson-row.done .num { background: var(--success); color: #fff; }
+    .lesson-row .body { flex: 1; min-width: 0; }
+    .lesson-row .kind {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px;
+      color: var(--text-muted);
+    }
+    .lesson-row .name { font-weight: 600; }
+    .lesson-row .arrow { color: var(--text-dim); font-size: 18px; }
+
+    article.lesson-article {
+      background: var(--bg-elev-1); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 26px 28px; line-height: 1.65;
+    }
+    article.lesson-article h1, article.lesson-article h2, article.lesson-article h3 { color: var(--text); }
+    article.lesson-article h1 { font-size: 22px; margin-top: 0; }
+    article.lesson-article h2 { font-size: 17px; margin-top: 22px; }
+    article.lesson-article p, article.lesson-article li { color: var(--text); }
+    article.lesson-article code { background: var(--bg-elev-2); padding: 1px 5px;
+      border-radius: 4px; font-size: 12.5px; }
+    article.lesson-article blockquote {
+      border-left: 3px solid var(--accent); padding: 8px 14px;
+      background: #fffaef; margin: 14px 0; color: var(--text-muted);
+    }
+
+    .quiz-question {
+      background: var(--bg-elev-1); border: 1px solid var(--border-soft);
+      border-radius: var(--r-md); padding: 16px 18px; margin-bottom: 12px;
+    }
+    .quiz-question .qtext { font-weight: 600; margin: 0 0 10px; }
+    .quiz-option {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 10px 12px; border: 1px solid var(--border-soft);
+      border-radius: var(--r-sm); margin: 6px 0; cursor: pointer;
+      transition: border-color .15s ease;
+    }
+    .quiz-option:hover { border-color: var(--border); }
+    .quiz-option input { margin-top: 2px; transform: scale(1.1); }
+    .quiz-option input:checked + span { font-weight: 600; }
+
+    .result-hero {
+      background: var(--bg-elev-1); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 26px; text-align: center;
+      margin-bottom: 14px;
+    }
+    .result-hero .big { font-size: 44px; font-weight: 700; line-height: 1; color: var(--success); }
+    .result-hero .big.fail { color: var(--danger); }
+    .result-hero .lbl { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+{% if current_user.is_authenticated and current_user.is_learner %}
+<header class="learn-header">
+  <span class="brand-mark" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+  </span>
+  <h1>{{ ORG_NAME }} <span class="sub">&middot; Learning</span></h1>
+  <span class="right">
+    <span class="hidden-mobile">{{ current_user.display_name }}</span>
+    <a href="{{ url_for('learn.my_courses') }}">My courses</a>
+    <a href="{{ url_for('learn.logout') }}" class="signout">Sign out</a>
+  </span>
+</header>
+{% endif %}
+
+<main class="learn-main">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in messages %}
+      <div class="flash {{ category }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

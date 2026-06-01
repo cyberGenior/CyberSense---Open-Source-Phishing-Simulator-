@@ -1,0 +1,24 @@
+{% extends "learn/base.html" %}
+{% block content %}
+
+<div class="card" style="max-width:520px;margin:60px auto;text-align:center;">
+  <span class="brand-mark" aria-hidden="true"
+        style="display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;width:32px;height:32px;margin-bottom:14px;">
+    <span style="background:var(--accent);"></span>
+    <span style="background:var(--text);"></span>
+    <span style="background:var(--text);"></span>
+    <span style="background:var(--accent);"></span>
+  </span>
+  <h2 style="margin:0 0 8px;color:var(--text);">{{ ORG_NAME }} Learning</h2>
+  <p class="muted small" style="margin:0 0 18px;">Security-awareness training portal</p>
+
+  <p style="font-size:14px;line-height:1.6;color:var(--text);">
+    This portal is for assigned learners. Sign-in links are sent by email
+    when a course is assigned to you.
+  </p>
+  <p class="small muted" style="margin-top:18px;">
+    Lost or expired link? Ask your training co-ordinator to resend it.
+  </p>
+</div>
+
+{% endblock %}

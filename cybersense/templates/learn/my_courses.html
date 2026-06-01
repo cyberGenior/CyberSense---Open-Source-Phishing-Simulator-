@@ -1,0 +1,36 @@
+{% extends "learn/base.html" %}
+{% block content %}
+
+<h2 style="margin:0 0 8px;">My courses</h2>
+<p class="muted small mt-0 mb-2">
+  {{ rows|length }} course{{ '' if rows|length == 1 else 's' }} assigned to {{ current_user.display_name }}.
+</p>
+
+{% if not rows %}
+  <div class="card center">
+    <p class="muted">You have no courses assigned yet. When your training co-ordinator
+    enrols you, they'll appear here.</p>
+  </div>
+{% endif %}
+
+{% for row in rows %}
+  <a class="progress-row" href="{{ url_for('learn.course_view', enrolment_id=row.enrolment.id) }}">
+    <p class="title">{{ row.enrolment.course.title }}</p>
+    <div class="desc">{{ row.enrolment.course.description or '' }}</div>
+    <div class="bar"><div style="width:{{ row.pct }}%;"></div></div>
+    <div class="progress-meta">
+      <span>{{ row.done }} / {{ row.total }} lesson{{ '' if row.total == 1 else 's' }} done</span>
+      <span>
+        {% if row.enrolment.completed_at %}
+          <span class="pill reported">Completed</span>
+        {% elif row.enrolment.due_at %}
+          Due {{ row.enrolment.due_at.strftime('%Y-%m-%d') }}
+        {% else %}
+          {{ row.pct }}%
+        {% endif %}
+      </span>
+    </div>
+  </a>
+{% endfor %}
+
+{% endblock %}

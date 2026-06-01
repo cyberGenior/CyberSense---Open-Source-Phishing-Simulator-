@@ -1,0 +1,113 @@
+{% extends "admin/base.html" %}
+{% block content %}
+
+<div class="card card-narrow">
+  <p class="small mt-0">
+    <a href="{{ url_for('admin.course_detail', course_id=course.id) }}">&larr; {{ course.title }}</a>
+  </p>
+  <h2>{% if lesson %}Edit lesson{% else %}Add lesson{% endif %}</h2>
+
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="title">Title</label>
+    <input id="title" name="title" type="text" required
+           value="{{ lesson.title if lesson else '' }}"
+           placeholder="e.g. How to spot a phishing email">
+
+    {% if not lesson %}
+    <label for="kind">Type</label>
+    <select id="kind" name="kind">
+      <option value="article">Article (markdown text)</option>
+      <option value="quiz">Quiz (multiple-choice, no pass threshold)</option>
+      <option value="exam">Exam (multiple-choice, must clear pass threshold)</option>
+    </select>
+    <small>Video lessons coming in Phase B. Pick the type carefully — it can't be changed after saving.</small>
+    {% else %}
+    <p class="small muted">
+      Type: <strong>{{ lesson.kind }}</strong>
+      {% if lesson.kind in ('quiz', 'exam') %}
+        &middot; <strong>{{ lesson.questions|length }}</strong> question{{ '' if lesson.questions|length == 1 else 's' }}
+      {% endif %}
+    </p>
+    {% endif %}
+
+    <label for="body">
+      {% if lesson and lesson.kind in ('quiz', 'exam') %}
+        Intro / instructions (markdown, shown above the questions)
+      {% else %}
+        Body (markdown)
+      {% endif %}
+    </label>
+    <textarea id="body" name="body" rows="14">{{ lesson.body or '' if lesson else '' }}</textarea>
+    <small>Markdown supports headings, lists, links, code blocks, tables.</small>
+
+    <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:normal;margin-top:14px;">
+      <input type="checkbox" name="required"
+             {% if not lesson or lesson.required %}checked{% endif %}>
+      <span>Required — learner must complete to finish the course</span>
+    </label>
+
+    <div class="mt-3 btn-row">
+      <button type="submit" class="btn">Save lesson</button>
+    </div>
+  </form>
+</div>
+
+{% if lesson and lesson.kind in ("quiz", "exam") %}
+<div class="card card-narrow">
+  <h3 class="mt-0">Questions</h3>
+  <p class="muted small mt-0">
+    Add one question at a time. For options, write one per line — prefix
+    correct answers with <code>*</code>.
+  </p>
+
+  {% for q in lesson.questions %}
+  <div class="quiz-question" style="background:var(--bg-elev-2);border:1px solid var(--border-soft);border-radius:var(--r-md);padding:14px 16px;margin-bottom:10px;">
+    <p style="font-weight:600;margin:0 0 8px;">{{ loop.index }}. {{ q.text }}</p>
+    <ul style="margin:0 0 6px 18px;font-size:13px;">
+      {% for opt in q.options %}
+        <li style="color:{% if opt.is_correct %}var(--success){% else %}var(--text){% endif %};">
+          {% if opt.is_correct %}✓ {% endif %}{{ opt.text }}
+        </li>
+      {% endfor %}
+    </ul>
+    {% if q.explanation %}<p class="small muted">Why: {{ q.explanation }}</p>{% endif %}
+    <form method="post"
+          action="{{ url_for('admin.delete_question', course_id=course.id, lesson_id=lesson.id, qid=q.id) }}"
+          onsubmit="return confirm('Delete this question?');"
+          style="display:inline;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-link-danger">Delete question</button>
+    </form>
+  </div>
+  {% endfor %}
+
+  <form method="post"
+        action="{{ url_for('admin.add_question', course_id=course.id, lesson_id=lesson.id) }}"
+        style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="qtext">New question</label>
+    <textarea id="qtext" name="text" rows="2" required placeholder="What should the learner see?"></textarea>
+
+    <label for="qkind">Answer type</label>
+    <select id="qkind" name="kind">
+      <option value="single">Single choice (one correct)</option>
+      <option value="multi">Multiple choice (one or more correct)</option>
+    </select>
+
+    <label for="qopts">Options (one per line, prefix correct ones with <code>*</code>)</label>
+    <textarea id="qopts" name="options" rows="5" required
+              placeholder="The button URL is a tracking link&#10;*The sender's email domain doesn't match&#10;The email has a typo&#10;*The email asks for credentials urgently"></textarea>
+
+    <label for="qexp">Explanation (shown after answer; optional)</label>
+    <textarea id="qexp" name="explanation" rows="2"></textarea>
+
+    <div class="mt-2">
+      <button type="submit" class="btn small">Add question</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+{% endblock %}

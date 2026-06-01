@@ -22,9 +22,12 @@ from ..config import is_killswitch_active
 from ..models import (
     db, User, SendingProfile, Group, Target, EmailTemplate, LandingPage,
     Campaign, Result, Event, AuditLog,
+    Course, Lesson, Question, Option, Enrolment, LessonProgress,
     RESULT_SENT, RESULT_OPENED, RESULT_CLICKED, RESULT_SUBMITTED, RESULT_REPORTED,
+    LESSON_KINDS,
 )
 from ..scheduler import launch_campaign, close_campaign
+from .learn import make_magic_link
 
 admin_bp = Blueprint("admin", __name__, template_folder="../templates/admin")
 
@@ -119,6 +122,278 @@ def _enforce_password_change():
     allowed = {"admin.change_password", "admin.logout", "static"}
     if request.endpoint not in allowed:
         return redirect(url_for("admin.change_password"))
+
+
+# ═══════════════════════════════════════════════════════════════════════
+#  LMS — course / lesson / enrolment management
+# ═══════════════════════════════════════════════════════════════════════
+
+def _slugify(s: str) -> str:
+    import re
+    s = (s or "").strip().lower()
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    return s or "course"
+
+
+@admin_bp.get("/courses")
+@login_required
+def list_courses():
+    courses = Course.query.order_by(Course.created_at.desc()).all()
+    rows = []
+    for c in courses:
+        rows.append({
+            "course": c,
+            "lesson_count": len(c.lessons),
+            "enrol_count": len(c.enrolments),
+            "completed_count": sum(1 for e in c.enrolments if e.completed_at),
+        })
+    return render_template("admin/courses.html", rows=rows)
+
+
+@admin_bp.route("/courses/new", methods=["GET", "POST"])
+@login_required
+def new_course():
+    if request.method == "POST":
+        title = request.form["title"].strip()
+        slug = _slugify(request.form.get("slug") or title)
+        # Ensure unique slug
+        n = 1
+        original_slug = slug
+        while Course.query.filter_by(slug=slug).first():
+            n += 1
+            slug = f"{original_slug}-{n}"
+        c = Course(
+            title=title, slug=slug,
+            description=request.form.get("description", "").strip() or None,
+            category=request.form.get("category") or "cybersecurity",
+            difficulty=request.form.get("difficulty") or "beginner",
+            estimated_minutes=int(request.form.get("estimated_minutes") or 10),
+            pass_threshold=int(request.form.get("pass_threshold") or 80),
+            published=bool(request.form.get("published")),
+            created_by=current_user.username,
+        )
+        db.session.add(c)
+        db.session.commit()
+        _audit("course.create", f"id={c.id} title={c.title}")
+        flash(f"Course '{c.title}' created. Now add lessons.", "ok")
+        return redirect(url_for("admin.course_detail", course_id=c.id))
+    return render_template("admin/course_form.html", course=None)
+
+
+@admin_bp.route("/courses/<int:course_id>", methods=["GET"])
+@login_required
+def course_detail(course_id: int):
+    c = db.session.get(Course, course_id) or abort(404)
+    return render_template("admin/course_detail.html", course=c)
+
+
+@admin_bp.route("/courses/<int:course_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_course(course_id: int):
+    c = db.session.get(Course, course_id) or abort(404)
+    if request.method == "POST":
+        c.title = request.form["title"].strip()
+        c.description = request.form.get("description", "").strip() or None
+        c.category = request.form.get("category") or "cybersecurity"
+        c.difficulty = request.form.get("difficulty") or "beginner"
+        c.estimated_minutes = int(request.form.get("estimated_minutes") or 10)
+        c.pass_threshold = int(request.form.get("pass_threshold") or 80)
+        c.published = bool(request.form.get("published"))
+        db.session.commit()
+        _audit("course.update", f"id={c.id}")
+        flash("Course saved.", "ok")
+        return redirect(url_for("admin.course_detail", course_id=c.id))
+    return render_template("admin/course_form.html", course=c)
+
+
+@admin_bp.post("/courses/<int:course_id>/delete")
+@login_required
+def delete_course(course_id: int):
+    c = db.session.get(Course, course_id) or abort(404)
+    if c.enrolments:
+        flash(f"Cannot delete — {len(c.enrolments)} enrolment(s) exist. "
+              "Withdraw enrolments first.", "err")
+        return redirect(url_for("admin.course_detail", course_id=c.id))
+    name = c.title
+    db.session.delete(c)
+    db.session.commit()
+    _audit("course.delete", f"id={course_id} title={name}")
+    flash(f"Course '{name}' deleted.", "ok")
+    return redirect(url_for("admin.list_courses"))
+
+
+# ── Lessons ──
+@admin_bp.route("/courses/<int:course_id>/lessons/new", methods=["GET", "POST"])
+@login_required
+def new_lesson(course_id: int):
+    c = db.session.get(Course, course_id) or abort(404)
+    if request.method == "POST":
+        kind = request.form.get("kind", "article")
+        if kind not in LESSON_KINDS:
+            kind = "article"
+        max_idx = max([l.order_index for l in c.lessons], default=-1)
+        lesson = Lesson(
+            course_id=c.id,
+            order_index=max_idx + 1,
+            title=request.form["title"].strip(),
+            kind=kind,
+            body=request.form.get("body", "").strip() or None,
+            required=bool(request.form.get("required", "on")),
+        )
+        db.session.add(lesson)
+        db.session.commit()
+        _audit("lesson.create", f"course={c.id} lesson={lesson.id} kind={kind}")
+        flash(f"Lesson '{lesson.title}' added.", "ok")
+        if kind in ("quiz", "exam"):
+            return redirect(url_for("admin.edit_lesson",
+                                    course_id=c.id, lesson_id=lesson.id))
+        return redirect(url_for("admin.course_detail", course_id=c.id))
+    return render_template("admin/lesson_form.html", course=c, lesson=None)
+
+
+@admin_bp.route("/courses/<int:course_id>/lessons/<int:lesson_id>/edit",
+                methods=["GET", "POST"])
+@login_required
+def edit_lesson(course_id: int, lesson_id: int):
+    c = db.session.get(Course, course_id) or abort(404)
+    lesson = db.session.get(Lesson, lesson_id) or abort(404)
+    if lesson.course_id != c.id:
+        abort(404)
+    if request.method == "POST":
+        lesson.title = request.form["title"].strip()
+        lesson.body = request.form.get("body", "").strip() or None
+        lesson.required = bool(request.form.get("required"))
+        db.session.commit()
+        _audit("lesson.update", f"id={lesson.id}")
+        flash("Lesson saved.", "ok")
+        return redirect(url_for("admin.edit_lesson",
+                                course_id=c.id, lesson_id=lesson.id))
+    return render_template("admin/lesson_form.html", course=c, lesson=lesson)
+
+
+@admin_bp.post("/courses/<int:course_id>/lessons/<int:lesson_id>/delete")
+@login_required
+def delete_lesson(course_id: int, lesson_id: int):
+    lesson = db.session.get(Lesson, lesson_id) or abort(404)
+    if lesson.course_id != course_id:
+        abort(404)
+    name = lesson.title
+    db.session.delete(lesson)
+    db.session.commit()
+    _audit("lesson.delete", f"id={lesson_id} title={name}")
+    flash(f"Lesson '{name}' deleted.", "ok")
+    return redirect(url_for("admin.course_detail", course_id=course_id))
+
+
+# ── Questions (quiz/exam lessons) ──
+@admin_bp.post("/courses/<int:course_id>/lessons/<int:lesson_id>/questions/new")
+@login_required
+def add_question(course_id: int, lesson_id: int):
+    lesson = db.session.get(Lesson, lesson_id) or abort(404)
+    if lesson.course_id != course_id:
+        abort(404)
+    if lesson.kind not in ("quiz", "exam"):
+        abort(400, description="Lesson is not a quiz/exam")
+    text = request.form["text"].strip()
+    kind = request.form.get("kind", "single")
+    explanation = request.form.get("explanation", "").strip() or None
+    # Options: lines of "*option text" (asterisk = correct) or "option text"
+    opt_lines = [ln.strip() for ln in request.form.get("options", "").splitlines()
+                  if ln.strip()]
+    max_q = max([q.order_index for q in lesson.questions], default=-1)
+    q = Question(
+        lesson_id=lesson.id, order_index=max_q + 1,
+        text=text, kind=kind, explanation=explanation,
+    )
+    db.session.add(q)
+    db.session.flush()
+    for i, line in enumerate(opt_lines):
+        is_correct = line.startswith("*")
+        opt_text = line.lstrip("*").strip()
+        db.session.add(Option(
+            question_id=q.id, order_index=i,
+            text=opt_text, is_correct=is_correct,
+        ))
+    db.session.commit()
+    _audit("question.create", f"lesson={lesson.id} qid={q.id}")
+    flash("Question added.", "ok")
+    return redirect(url_for("admin.edit_lesson",
+                             course_id=course_id, lesson_id=lesson.id))
+
+
+@admin_bp.post("/courses/<int:course_id>/lessons/<int:lesson_id>/questions/<int:qid>/delete")
+@login_required
+def delete_question(course_id: int, lesson_id: int, qid: int):
+    q = db.session.get(Question, qid) or abort(404)
+    if q.lesson_id != lesson_id:
+        abort(404)
+    db.session.delete(q)
+    db.session.commit()
+    _audit("question.delete", f"qid={qid}")
+    flash("Question deleted.", "ok")
+    return redirect(url_for("admin.edit_lesson",
+                             course_id=course_id, lesson_id=lesson_id))
+
+
+# ── Enrolments ──
+@admin_bp.get("/courses/<int:course_id>/enrolments")
+@login_required
+def course_enrolments(course_id: int):
+    c = db.session.get(Course, course_id) or abort(404)
+    all_targets = (Target.query
+                   .filter_by(excluded=False)
+                   .order_by(Target.email)
+                   .all())
+    enrolled_ids = {e.target_id for e in c.enrolments}
+    available = [t for t in all_targets if t.id not in enrolled_ids]
+    return render_template(
+        "admin/course_enrolments.html",
+        course=c, available=available,
+    )
+
+
+@admin_bp.post("/courses/<int:course_id>/enrol")
+@login_required
+def enrol_target(course_id: int):
+    c = db.session.get(Course, course_id) or abort(404)
+    target_id = int(request.form["target_id"])
+    t = db.session.get(Target, target_id) or abort(404)
+    existing = Enrolment.query.filter_by(target_id=t.id, course_id=c.id).first()
+    if existing:
+        flash(f"{t.email} is already enrolled.", "err")
+        return redirect(url_for("admin.course_enrolments", course_id=c.id))
+    e = Enrolment(
+        target_id=t.id, course_id=c.id,
+        assigned_by=current_user.username,
+    )
+    db.session.add(e)
+    db.session.commit()
+    _audit("enrolment.create",
+           f"course={c.id} target={t.id} ({t.email})")
+    flash(f"Enrolled {t.email} in '{c.title}'. "
+          "Copy the sign-in link below to send to the learner.", "ok")
+    return redirect(url_for("admin.enrolment_detail", enrolment_id=e.id))
+
+
+@admin_bp.get("/enrolments/<int:enrolment_id>")
+@login_required
+def enrolment_detail(enrolment_id: int):
+    e = db.session.get(Enrolment, enrolment_id) or abort(404)
+    magic_link = make_magic_link(e.target_id)
+    return render_template("admin/enrolment_detail.html",
+                            enrolment=e, magic_link=magic_link)
+
+
+@admin_bp.post("/enrolments/<int:enrolment_id>/withdraw")
+@login_required
+def withdraw_enrolment(enrolment_id: int):
+    e = db.session.get(Enrolment, enrolment_id) or abort(404)
+    cid = e.course_id
+    db.session.delete(e)
+    db.session.commit()
+    _audit("enrolment.withdraw", f"enrol={enrolment_id}")
+    flash("Enrolment withdrawn.", "ok")
+    return redirect(url_for("admin.course_enrolments", course_id=cid))
 
 
 @admin_bp.get("/docs")

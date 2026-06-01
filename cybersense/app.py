@@ -42,7 +42,13 @@ def create_app(config_object: Config | None = None) -> Flask:
 
     @login_manager.user_loader
     def _load_user(user_id: str):
+        # Two account types share the same login system:
+        #   - operator (User)        : id is bare int as string, e.g. "1"
+        #   - learner  (Target)      : id is prefixed "t:<n>", e.g. "t:5"
+        from .models import Target
         try:
+            if user_id and user_id.startswith("t:"):
+                return db.session.get(Target, int(user_id[2:]))
             return db.session.get(User, int(user_id))
         except (TypeError, ValueError):
             return None
@@ -60,8 +66,10 @@ def create_app(config_object: Config | None = None) -> Flask:
     # Blueprints
     from .blueprints.admin import admin_bp
     from .blueprints.phish import phish_bp
+    from .blueprints.learn import learn_bp
     app.register_blueprint(admin_bp, url_prefix="/admin")
     app.register_blueprint(phish_bp)
+    app.register_blueprint(learn_bp, url_prefix="/learn")
     # Phish endpoints are PUBLIC — recipients have no session, so CSRF
     # tokens cannot be issued. Exempt the whole blueprint.
     csrf.exempt(phish_bp)
@@ -179,10 +187,12 @@ def _register_cli(app: Flask) -> None:
 
     @app.cli.command("db-migrate")
     def db_migrate() -> None:
-        """Apply additive schema changes (SQLite ALTER TABLE)."""
+        """Apply additive schema changes — works on SQLite and Postgres.
+        New LMS tables are created by db.create_all(); legacy columns
+        backfilled below."""
         from sqlalchemy import text, inspect
         with app.app_context():
-            db.create_all()  # creates anything new
+            db.create_all()  # creates anything new (LMS tables included)
             insp = inspect(db.engine)
 
             def _has(table: str, col: str) -> bool:

@@ -1,0 +1,77 @@
+{% extends "learn/base.html" %}
+{% block title %}{{ lesson.title }} &middot; {{ enrolment.course.title }}{% endblock %}
+{% block content %}
+
+<p class="small mt-0">
+  <a href="{{ url_for('learn.course_view', enrolment_id=enrolment.id) }}">&larr; {{ enrolment.course.title }}</a>
+</p>
+
+{% if lesson.kind == "article" %}
+  <article class="lesson-article">
+    <h1>{{ lesson.title }}</h1>
+    {{ body_html|safe }}
+  </article>
+
+  {% if not (lp and lp.completed_at) %}
+  <form method="post"
+        action="{{ url_for('learn.complete_article', enrolment_id=enrolment.id, lesson_id=lesson.id) }}"
+        style="margin-top:18px;text-align:right;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn">I've read this &mdash; mark complete</button>
+  </form>
+  {% else %}
+  <p class="muted small" style="margin-top:18px;text-align:right;">
+    <span class="pill reported">Completed</span>
+    on {{ lp.completed_at.strftime('%Y-%m-%d %H:%M') }} UTC
+  </p>
+  {% endif %}
+
+{% elif lesson.kind in ("quiz", "exam") %}
+  <article class="lesson-article" style="padding:18px 22px;">
+    <h1 style="margin:0 0 8px;">{{ lesson.title }}</h1>
+    {% if body_html %}{{ body_html|safe }}{% endif %}
+    <p class="small muted">
+      {{ lesson.questions|length }} question{{ '' if lesson.questions|length == 1 else 's' }}.
+      {% if lesson.kind == "exam" %}
+        Pass mark: {{ enrolment.course.pass_threshold }}%.
+        {% if lesson.max_attempts %}Max attempts: {{ lesson.max_attempts }}.{% endif %}
+      {% endif %}
+    </p>
+  </article>
+
+  <form method="post"
+        action="{{ url_for('learn.submit_quiz', enrolment_id=enrolment.id, lesson_id=lesson.id) }}"
+        style="margin-top:14px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% for q in lesson.questions %}
+    <div class="quiz-question">
+      <p class="qtext">{{ loop.index }}. {{ q.text }}</p>
+      {% for opt in q.options %}
+        <label class="quiz-option">
+          {% if q.kind == "multi" %}
+            <input type="checkbox" name="q{{ q.id }}" value="{{ opt.id }}">
+          {% else %}
+            <input type="radio" name="q{{ q.id }}" value="{{ opt.id }}">
+          {% endif %}
+          <span>{{ opt.text }}</span>
+        </label>
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+    <div style="text-align:right;margin-top:14px;">
+      <button type="submit" class="btn">Submit answers</button>
+    </div>
+  </form>
+
+{% else %}
+  <article class="lesson-article">
+    <h1>{{ lesson.title }}</h1>
+    <p class="muted">
+      Lessons of kind <code>{{ lesson.kind }}</code> are not yet rendered in this version.
+    </p>
+  </article>
+{% endif %}
+
+{% endblock %}

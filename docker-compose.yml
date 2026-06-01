@@ -61,7 +61,9 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
       # Postgres connection
       SQLALCHEMY_DATABASE_URI: ${SQLALCHEMY_DATABASE_URI:-postgresql+psycopg2://cybersense:${POSTGRES_PASSWORD}@postgres:5432/cybersense}
-      # Branding / domain
+      # Branding — surfaces across the UI, email templates, landing pages, PDF report
+      ORG_NAME: ${ORG_NAME:-Your Organisation}
+      ORG_SHORT: ${ORG_SHORT:-Your Org}
       CYBERSENSE_DOMAIN: ${CYBERSENSE_DOMAIN:-your-org-portal.example.com}
       # Public URL the recipients' browsers will be told to use.
       # For quick-tunnel mode: take from `docker compose logs cloudflared`.

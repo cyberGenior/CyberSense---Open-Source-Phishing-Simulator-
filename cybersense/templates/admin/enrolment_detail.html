@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% block content %}
+
+<div class="card card-narrow">
+  <p class="small mt-0">
+    <a href="{{ url_for('admin.course_enrolments', course_id=enrolment.course.id) }}">&larr; {{ enrolment.course.title }} enrolments</a>
+  </p>
+
+  <h2 style="margin-top:0;">Sign-in link for {{ enrolment.target.email }}</h2>
+  <p class="muted small mt-0">
+    Course: <strong>{{ enrolment.course.title }}</strong>
+    {% if enrolment.completed_at %}
+      &middot; <span class="pill reported">Completed</span>
+      {{ enrolment.completed_at.strftime('%Y-%m-%d %H:%M') }} UTC
+      {% if enrolment.score is not none %}&middot; Score {{ enrolment.score }}%{% endif %}
+    {% endif %}
+  </p>
+
+  <div class="flash flash-yellow mt-2">
+    <strong>Send the link below to the learner.</strong>
+    They click it once to sign in &mdash; no password required. The link is
+    signed with the server's SECRET_KEY and expires in 14 days.
+  </div>
+
+  <label class="form-label" style="margin-top:18px;">Magic sign-in link</label>
+  <textarea readonly rows="3"
+            style="font-family:Consolas,monospace;font-size:12px;"
+            onclick="this.select();">{{ magic_link }}</textarea>
+  <small>
+    Click to select &middot; copy with Ctrl+C / Cmd+C &middot;
+    paste into an email to the learner (Phase B will auto-send these).
+  </small>
+
+  <div class="mt-3 btn-row">
+    <a href="{{ url_for('admin.course_enrolments', course_id=enrolment.course.id) }}"
+       class="btn secondary">Back to enrolments</a>
+    <form method="post"
+          action="{{ url_for('admin.withdraw_enrolment', enrolment_id=enrolment.id) }}"
+          onsubmit="return confirm('Withdraw this enrolment? The learner loses access to the course immediately. Progress is deleted.');"
+          style="display:inline;margin-left:auto;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-link-danger">Withdraw enrolment</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

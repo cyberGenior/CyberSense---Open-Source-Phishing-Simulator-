@@ -1,0 +1,40 @@
+{% extends "learn/base.html" %}
+{% block content %}
+
+<p class="small mt-0">
+  <a href="{{ url_for('learn.my_courses') }}">&larr; My courses</a>
+</p>
+
+<div class="card">
+  <h2 style="margin:0 0 6px;">{{ enrolment.course.title }}</h2>
+  <p class="muted small mt-0 mb-2">
+    {{ enrolment.course.description or '' }}
+  </p>
+  <p class="small muted mb-0">
+    Estimated time: <strong>{{ enrolment.course.estimated_minutes }} minutes</strong>
+    {% if enrolment.due_at %}
+      &middot; Due: <strong>{{ enrolment.due_at.strftime('%Y-%m-%d') }}</strong>
+    {% endif %}
+    {% if enrolment.completed_at %}
+      &middot; <span class="pill reported">Completed {{ enrolment.completed_at.strftime('%Y-%m-%d') }}</span>
+      {% if enrolment.score is not none %}&middot; Score: <strong>{{ enrolment.score }}%</strong>{% endif %}
+    {% endif %}
+  </p>
+</div>
+
+<h3 style="margin:20px 0 10px;">Lessons</h3>
+{% for lesson in enrolment.course.lessons %}
+  {% set lp = progs.get(lesson.id) %}
+  {% set done = lp and lp.completed_at %}
+  <a class="lesson-row {{ 'done' if done }}"
+     href="{{ url_for('learn.lesson_view', enrolment_id=enrolment.id, lesson_id=lesson.id) }}">
+    <div class="num">{{ '✓' if done else loop.index }}</div>
+    <div class="body">
+      <div class="kind">{{ lesson.kind }}</div>
+      <div class="name">{{ lesson.title }}</div>
+    </div>
+    <div class="arrow">›</div>
+  </a>
+{% endfor %}
+
+{% endblock %}

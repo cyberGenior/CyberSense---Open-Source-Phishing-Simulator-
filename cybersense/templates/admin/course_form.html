@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% block content %}
+
+<div class="card card-narrow">
+  <h2>{% if course %}Edit course: {{ course.title }}{% else %}New course{% endif %}</h2>
+
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="title">Title</label>
+    <input id="title" name="title" type="text" required
+           value="{{ course.title if course else '' }}"
+           placeholder="e.g. Phishing 101">
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="3"
+              placeholder="One paragraph that learners see on their course list.">{{ course.description or '' if course else '' }}</textarea>
+
+    <label for="category">Category</label>
+    <input id="category" name="category" type="text"
+           value="{{ course.category if course else 'cybersecurity' }}">
+
+    <label for="difficulty">Difficulty</label>
+    <select id="difficulty" name="difficulty">
+      {% set current_diff = course.difficulty if course else 'beginner' %}
+      <option value="beginner"     {% if current_diff == 'beginner' %}selected{% endif %}>Beginner</option>
+      <option value="intermediate" {% if current_diff == 'intermediate' %}selected{% endif %}>Intermediate</option>
+      <option value="advanced"     {% if current_diff == 'advanced' %}selected{% endif %}>Advanced</option>
+    </select>
+
+    <label for="estimated_minutes">Estimated time to complete (minutes)</label>
+    <input id="estimated_minutes" name="estimated_minutes" type="number" min="1" max="300"
+           value="{{ course.estimated_minutes if course else 10 }}">
+    <small>Keep under 10 if you want learners to actually finish it.</small>
+
+    <label for="pass_threshold">Exam pass threshold (%)</label>
+    <input id="pass_threshold" name="pass_threshold" type="number" min="0" max="100"
+           value="{{ course.pass_threshold if course else 80 }}">
+    <small>Applies to any exam-kind lessons in this course. Ignored for quiz lessons.</small>
+
+    <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:normal;margin-top:14px;">
+      <input type="checkbox" name="published"
+             {% if course and course.published %}checked{% endif %}>
+      <span>Published — visible to enrolled learners</span>
+    </label>
+
+    <div class="mt-3 btn-row">
+      <button type="submit" class="btn">Save</button>
+      {% if course %}
+        <a href="{{ url_for('admin.course_detail', course_id=course.id) }}" class="btn secondary">Cancel</a>
+        <form method="post"
+              action="{{ url_for('admin.delete_course', course_id=course.id) }}"
+              onsubmit="return confirm('Delete course &quot;{{ course.title }}&quot;? Blocked if any enrolments exist.');"
+              style="display:inline;margin-left:auto;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn-link-danger">Delete course</button>
+        </form>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+{% endblock %}

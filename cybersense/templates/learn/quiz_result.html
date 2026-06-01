@@ -1,0 +1,57 @@
+{% extends "learn/base.html" %}
+{% block content %}
+
+<p class="small mt-0">
+  <a href="{{ url_for('learn.course_view', enrolment_id=enrolment.id) }}">&larr; {{ enrolment.course.title }}</a>
+</p>
+
+<div class="result-hero">
+  <div class="big {{ 'fail' if (lesson.kind == 'exam' and not passed) }}">{{ score }}%</div>
+  <div class="lbl">{{ correct }} of {{ total }} correct</div>
+  {% if lesson.kind == "exam" %}
+    <p class="small mt-2">
+      {% if passed %}
+        <span class="pill reported">Passed</span> &mdash; pass mark was {{ enrolment.course.pass_threshold }}%.
+      {% else %}
+        <span class="pill submitted">Below pass mark ({{ enrolment.course.pass_threshold }}%)</span>
+        &mdash; you can try again.
+      {% endif %}
+    </p>
+  {% else %}
+    <p class="small mt-2 muted">Quiz attempt recorded.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3 class="mt-0">Answers</h3>
+  {% for q in lesson.questions %}
+    <div class="quiz-question">
+      <p class="qtext">{{ loop.index }}. {{ q.text }}</p>
+      {% for opt in q.options %}
+        <div class="quiz-option" style="cursor:default;">
+          <span style="width:18px;flex:0 0 18px;color:{% if opt.is_correct %}var(--success){% else %}var(--text-dim){% endif %};">
+            {% if opt.is_correct %}✓{% else %}&nbsp;{% endif %}
+          </span>
+          <span>{{ opt.text }}</span>
+        </div>
+      {% endfor %}
+      {% if q.explanation %}
+        <p class="small muted" style="margin-top:8px;background:#fffaef;padding:8px 10px;border-radius:6px;">
+          <strong>Why:</strong> {{ q.explanation }}
+        </p>
+      {% endif %}
+    </div>
+  {% endfor %}
+
+  <div style="text-align:right;margin-top:14px;">
+    {% if lp.completed_at %}
+      <a href="{{ url_for('learn.course_view', enrolment_id=enrolment.id) }}"
+         class="btn">Continue to next lesson</a>
+    {% else %}
+      <a href="{{ url_for('learn.lesson_view', enrolment_id=enrolment.id, lesson_id=lesson.id) }}"
+         class="btn">Try again</a>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
