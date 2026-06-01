@@ -150,6 +150,13 @@ class Campaign(db.Model):
     # don't compare notes mid-send.
     send_window_minutes = db.Column(db.Integer, default=0, nullable=False)
 
+    # Pre-launch checklist — the launch endpoint refuses to launch unless
+    # prelaunch_completed_at is set. The operator must visit the checklist
+    # page, tick every required item, and submit. Audit-logged on completion.
+    prelaunch_completed_at = db.Column(db.DateTime)
+    prelaunch_by = db.Column(db.String(80))     # operator username
+    prelaunch_data = db.Column(db.Text)         # JSON: {item_key: bool, ...}
+
     template = db.relationship("EmailTemplate")
     landing = db.relationship("LandingPage")
     sending_profile = db.relationship("SendingProfile")

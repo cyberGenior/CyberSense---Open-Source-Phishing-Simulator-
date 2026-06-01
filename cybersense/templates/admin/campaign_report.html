@@ -6,12 +6,16 @@
     <a href="{{ url_for('admin.campaign_detail', campaign_id=campaign.id) }}">&larr; Back to campaign</a>
   </div>
   <div>
+    <a href="{{ url_for('admin.campaign_report_pdf', campaign_id=campaign.id) }}"
+       class="btn">
+      Download PDF
+    </a>
     <a href="{{ url_for('admin.campaign_export_csv', campaign_id=campaign.id) }}"
-       class="btn" style="background:#1d4e89;text-decoration:none;display:inline-block;">
+       class="btn secondary" style="margin-left:8px;">
       Download CSV
     </a>
-    <button onclick="window.print()" class="btn" style="margin-left:8px;background:#666;">
-      Print / Save as PDF
+    <button onclick="window.print()" class="btn ghost" style="margin-left:8px;">
+      Print
     </button>
   </div>
 </div>

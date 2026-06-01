@@ -30,9 +30,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:$PATH" \
     FLASK_APP=cybersense.app:create_app
 
-# curl for healthchecks; tini for proper PID 1 signal handling
+# curl for healthchecks; tini for proper PID 1 signal handling;
+# libpango + fonts for WeasyPrint PDF rendering;
+# libpq5 for psycopg2 -> Postgres connectivity.
 RUN apt-get update \
- && apt-get install --no-install-recommends -y curl tini \
+ && apt-get install --no-install-recommends -y \
+      curl tini \
+      libpango-1.0-0 libpangoft2-1.0-0 \
+      fonts-dejavu-core \
+      libpq5 \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home --shell /sbin/nologin --uid 10001 cybersense
 

@@ -198,6 +198,18 @@ def _register_cli(app: Flask) -> None:
                     conn.execute(text(
                         "ALTER TABLE results ADD COLUMN scheduled_at DATETIME"))
                     click.echo("  + results.scheduled_at")
+                if not _has("campaigns", "prelaunch_completed_at"):
+                    conn.execute(text(
+                        "ALTER TABLE campaigns ADD COLUMN prelaunch_completed_at DATETIME"))
+                    click.echo("  + campaigns.prelaunch_completed_at")
+                if not _has("campaigns", "prelaunch_by"):
+                    conn.execute(text(
+                        "ALTER TABLE campaigns ADD COLUMN prelaunch_by VARCHAR(80)"))
+                    click.echo("  + campaigns.prelaunch_by")
+                if not _has("campaigns", "prelaunch_data"):
+                    conn.execute(text(
+                        "ALTER TABLE campaigns ADD COLUMN prelaunch_data TEXT"))
+                    click.echo("  + campaigns.prelaunch_data")
             click.echo("Migration complete.")
 
     @app.cli.command("ensure-admin")

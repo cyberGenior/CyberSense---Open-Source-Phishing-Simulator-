@@ -31,6 +31,9 @@ logs/
 # Backups (DB snapshots — never publish to git)
 backups/
 
+# Postgres host-mounted data directory — owned by Postgres, never published
+postgres_data/
+
 # Downloaded binaries
 tools/bin/
 *.exe

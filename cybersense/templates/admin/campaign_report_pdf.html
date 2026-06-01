@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ campaign.name }} — Awareness Programme Report</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 22mm 16mm;
+    @bottom-left  { content: "{{ ORG_NAME }} — Phishing Awareness Programme · Confidential";
+                    font: 8pt "DejaVu Sans", sans-serif; color: #6b7280; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages);
+                    font: 8pt "DejaVu Sans", sans-serif; color: #6b7280; }
+  }
+  @page:first { margin-top: 22mm; }
+
+  body { font-family: "DejaVu Sans", "Segoe UI", sans-serif; color: #1f2430; font-size: 10pt; line-height: 1.45; }
+  h1, h2, h3 { color: #1f2430; margin: 0; }
+
+  /* ── COVER / HEADER ─────────────────────────────────────────── */
+  .cover { border-bottom: 3px solid #ffc83a; padding-bottom: 14px; margin-bottom: 18px; display: flex; align-items: flex-end; }
+  .cover .logo-mark {
+    display: inline-grid; grid-template-columns: 1fr 1fr; gap: 3px;
+    width: 30px; height: 30px; margin-right: 14px;
+  }
+  .cover .logo-mark span { display: block; }
+  .cover .logo-mark span:nth-child(1) { background: #ffc83a; }
+  .cover .logo-mark span:nth-child(2) { background: #1f2430; }
+  .cover .logo-mark span:nth-child(3) { background: #1f2430; }
+  .cover .logo-mark span:nth-child(4) { background: #ffc83a; }
+  .cover .meta { margin-left: auto; text-align: right; font-size: 9pt; color: #5f6573; }
+  .cover h1 { font-size: 20pt; letter-spacing: 0.3px; }
+  .cover .subtitle { color: #5f6573; font-size: 10.5pt; margin-top: 2px; }
+
+  /* ── SECTION HEADINGS ───────────────────────────────────────── */
+  h2.section {
+    background: #f5f6f8; padding: 6px 12px; border-left: 4px solid #ffc83a;
+    font-size: 11.5pt; margin: 18px 0 10px; text-transform: uppercase;
+    letter-spacing: 0.5px; color: #1f2430;
+  }
+
+  /* ── EXECUTIVE SUMMARY BOX ──────────────────────────────────── */
+  .exec-summary {
+    background: #fffaef; border: 1px solid #f0e2a4; padding: 14px 18px;
+    border-radius: 5px; margin-bottom: 14px;
+  }
+  .exec-summary .headline { font-size: 14pt; font-weight: bold; color: #1f2430; margin-bottom: 6px; }
+  .exec-summary .detail { color: #5f6573; font-size: 10pt; }
+
+  /* ── KEY METRIC CARDS ───────────────────────────────────────── */
+  .metric-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0;
+  }
+  .metric-card {
+    border: 1px solid #e3e6eb; border-radius: 5px; padding: 10px 12px; background: #fff;
+  }
+  .metric-card .label {
+    font-size: 8pt; color: #5f6573; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+  }
+  .metric-card .value { font-size: 18pt; font-weight: bold; color: #1f2430; line-height: 1.0; }
+  .metric-card .value.warn   { color: #b07408; }
+  .metric-card .value.danger { color: #c0392b; }
+  .metric-card .value.success { color: #1f8b4c; }
+  .metric-card .sub { font-size: 8pt; color: #8b91a0; margin-top: 4px; }
+
+  /* ── TABLES ─────────────────────────────────────────────────── */
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; }
+  th { text-align: left; padding: 7px 9px; border-bottom: 2px solid #1f2430;
+       color: #1f2430; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.4px; }
+  td { padding: 7px 9px; border-bottom: 1px solid #e3e6eb; color: #1f2430; }
+  table.striped tbody tr:nth-child(even) td { background: #fafbfc; }
+
+  /* ── KEY-VALUE META TABLE ───────────────────────────────────── */
+  .meta-table { width: 100%; font-size: 9.5pt; }
+  .meta-table th { width: 30%; background: #f5f6f8; font-weight: normal;
+                   color: #5f6573; text-transform: none; letter-spacing: 0;
+                   border: none; padding: 6px 10px; vertical-align: top; }
+  .meta-table td { padding: 6px 10px; border: none; vertical-align: top; }
+
+  /* ── STATUS PILLS ───────────────────────────────────────────── */
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 999px;
+          font-size: 7.5pt; font-weight: bold; letter-spacing: 0.3px;
+          text-transform: uppercase; }
+  .pill.sent      { background: #e6efff; color: #1d4e89; }
+  .pill.opened    { background: #efeaff; color: #6d4eb8; }
+  .pill.clicked   { background: #ffeec2; color: #b07408; }
+  .pill.submitted { background: #fde0dd; color: #c0392b; }
+  .pill.reported  { background: #def5e4; color: #1f8b4c; }
+  .pill.pending   { background: #eef0f4; color: #5f6573; }
+  .pill.failed    { background: #fde0dd; color: #c0392b; }
+
+  /* ── DISCLAIMER FOOTER (last page) ──────────────────────────── */
+  .disclaimer {
+    margin-top: 22px; padding: 12px 14px; background: #f5f6f8;
+    border: 1px solid #e3e6eb; border-radius: 5px;
+    font-size: 8.5pt; line-height: 1.5; color: #5f6573;
+  }
+  .disclaimer strong { color: #1f2430; }
+
+  .page-break { page-break-before: always; }
+  .small { font-size: 9pt; color: #5f6573; }
+  .muted { color: #8b91a0; }
+</style>
+</head>
+<body>
+
+<!-- ─── COVER / HEADER ────────────────────────────────────────────── -->
+<div class="cover">
+  <span class="logo-mark"><span></span><span></span><span></span><span></span></span>
+  <div>
+    <h1>{{ campaign.name }}</h1>
+    <div class="subtitle">Phishing-awareness campaign report</div>
+  </div>
+  <div class="meta">
+    <div><strong>{{ ORG_NAME }}</strong></div>
+    <div>CyberSense Awareness Programme</div>
+    <div>Generated {{ generated_at.strftime('%Y-%m-%d %H:%M') }} UTC</div>
+  </div>
+</div>
+
+<!-- ─── EXECUTIVE SUMMARY ─────────────────────────────────────────── -->
+<div class="exec-summary">
+  <div class="headline">
+    {{ metrics.clicked }} of {{ metrics.delivered }} recipient{{ '' if metrics.delivered == 1 else 's' }}
+    clicked the lure &mdash; {{ metrics.click_rate }}% click rate.
+  </div>
+  <div class="detail">
+    Of {{ metrics.total }} enrolled, {{ metrics.delivered }} received the email,
+    {{ metrics.opened }} opened it ({{ metrics.open_rate }}%),
+    {{ metrics.clicked }} clicked through ({{ metrics.click_rate }}%),
+    {{ metrics.submitted }} submitted credentials on the simulated form ({{ metrics.submit_rate }}%),
+    and {{ metrics.reported }} forwarded the email to the phishing-report mailbox ({{ metrics.report_rate }}%).
+  </div>
+</div>
+
+<!-- ─── CAMPAIGN METADATA ─────────────────────────────────────────── -->
+<h2 class="section">Campaign details</h2>
+<table class="meta-table">
+  <tr><th>Status</th><td><span class="pill {{ campaign.status }}">{{ campaign.status }}</span></td></tr>
+  <tr><th>Created</th><td>{{ campaign.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</td></tr>
+  <tr><th>Launched</th><td>{{ campaign.launch_at.strftime('%Y-%m-%d %H:%M') if campaign.launch_at else '—' }} UTC</td></tr>
+  <tr><th>Closed</th><td>{{ campaign.closed_at.strftime('%Y-%m-%d %H:%M') if campaign.closed_at else '—' }} UTC</td></tr>
+  <tr><th>Send window</th><td>{{ campaign.send_window_minutes }} minutes</td></tr>
+  <tr><th>Email template</th><td>{{ campaign.template.name }}</td></tr>
+  <tr><th>Landing page</th><td>{{ campaign.landing.name }}</td></tr>
+  <tr><th>Group</th><td>{{ campaign.group.name }} &mdash; {{ metrics.total }} recipient{{ '' if metrics.total == 1 else 's' }}</td></tr>
+  <tr><th>From address</th><td><code>{{ campaign.sending_profile.from_address }}</code></td></tr>
+</table>
+
+<!-- ─── KEY METRICS ───────────────────────────────────────────────── -->
+<h2 class="section">Headline metrics</h2>
+<div class="metric-grid">
+  <div class="metric-card">
+    <div class="label">Delivered</div>
+    <div class="value">{{ metrics.delivered }}</div>
+    <div class="sub">of {{ metrics.total }} enrolled</div>
+  </div>
+  <div class="metric-card">
+    <div class="label">Open rate</div>
+    <div class="value">{{ metrics.open_rate }}%</div>
+    <div class="sub">{{ metrics.opened }} of {{ metrics.delivered }}</div>
+  </div>
+  <div class="metric-card">
+    <div class="label">Click rate</div>
+    <div class="value warn">{{ metrics.click_rate }}%</div>
+    <div class="sub">{{ metrics.clicked }} of {{ metrics.delivered }}</div>
+  </div>
+  <div class="metric-card">
+    <div class="label">Submit rate</div>
+    <div class="value danger">{{ metrics.submit_rate }}%</div>
+    <div class="sub">{{ metrics.submitted }} of {{ metrics.delivered }}</div>
+  </div>
+  <div class="metric-card">
+    <div class="label">Report rate</div>
+    <div class="value success">{{ metrics.report_rate }}%</div>
+    <div class="sub">{{ metrics.reported }} of {{ metrics.delivered }}</div>
+  </div>
+</div>
+
+<!-- ─── RESPONSE TIMING ───────────────────────────────────────────── -->
+<h2 class="section">Response timing</h2>
+<table class="meta-table">
+  <tr><th>First click</th><td>{{ metrics.first_click_at.strftime('%Y-%m-%d %H:%M:%S') if metrics.first_click_at else '—' }} UTC
+      {% if metrics.time_to_first_click %}<span class="muted">({{ metrics.time_to_first_click }} after launch)</span>{% endif %}</td></tr>
+  <tr><th>First submit</th><td>{{ metrics.first_submit_at.strftime('%Y-%m-%d %H:%M:%S') if metrics.first_submit_at else '—' }} UTC
+      {% if metrics.time_to_first_submit %}<span class="muted">({{ metrics.time_to_first_submit }})</span>{% endif %}</td></tr>
+  <tr><th>First report</th><td>{{ metrics.first_report_at.strftime('%Y-%m-%d %H:%M:%S') if metrics.first_report_at else '—' }} UTC
+      {% if metrics.time_to_first_report %}<span class="muted">({{ metrics.time_to_first_report }})</span>{% endif %}</td></tr>
+</table>
+<p class="small">
+  <strong>Time-to-first-report</strong> is the leading indicator of security-operations
+  readiness. In a real attack it is how fast someone would have raised the alarm.
+</p>
+
+<!-- ─── DEPARTMENT BREAKDOWN ──────────────────────────────────────── -->
+<h2 class="section">Department breakdown</h2>
+{% if depts %}
+<table class="striped">
+  <thead>
+    <tr>
+      <th>Department</th>
+      <th>Recipients</th>
+      <th>Clicked</th>
+      <th>Click %</th>
+      <th>Submit %</th>
+      <th>Report %</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for d in depts %}
+    <tr>
+      <td><strong>{{ d.department }}</strong></td>
+      <td>{{ d.total }}</td>
+      <td>{{ d.clicked }}</td>
+      <td>{{ d.click_pct }}%</td>
+      <td>{{ d.submit_pct }}%</td>
+      <td>{{ d.report_pct }}%</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<!-- ─── PER-RECIPIENT DETAIL (CONFIDENTIAL) ───────────────────────── -->
+<div class="page-break"></div>
+<h2 class="section">Per-recipient detail &mdash; restricted</h2>
+<p class="small">
+  This section is for ICT-coaching use only. <strong>Do not distribute</strong> outside ICT
+  + the named individual's line manager. Per programme policy
+  ({{ ORG_NAME }} Cyber-Awareness Operations §10), no individual receives a
+  coaching call from a single failure &mdash; only after three failed simulations
+  in a rolling twelve-month window.
+</p>
+<table class="striped">
+  <thead>
+    <tr>
+      <th>Recipient</th>
+      <th>Department</th>
+      <th>Status</th>
+      <th>Sent</th>
+      <th>Opened</th>
+      <th>Clicked</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in results %}
+    <tr>
+      <td>
+        {% if r.target %}
+          {{ r.target.first_name }} {{ r.target.last_name }}<br>
+          <span class="muted">{{ r.target.email }}</span>
+        {% else %}
+          <em>(target removed)</em>
+        {% endif %}
+      </td>
+      <td>{{ r.target.department if r.target else '—' }}</td>
+      <td><span class="pill {{ r.status }}">{{ r.status }}</span></td>
+      <td>{{ r.sent_at.strftime('%H:%M:%S') if r.sent_at else '—' }}</td>
+      <td>{{ r.opened_at.strftime('%H:%M:%S') if r.opened_at else '—' }}</td>
+      <td>{{ r.clicked_at.strftime('%H:%M:%S') if r.clicked_at else '—' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- ─── DISCLAIMER ────────────────────────────────────────────────── -->
+<div class="disclaimer">
+  <strong>Confidential</strong> — this report contains aggregate behavioural
+  data from an internal phishing-awareness exercise conducted under written
+  authorisation. Per-individual data is held separately and shared only with
+  the named individual's line manager after three failed simulations within
+  a rolling twelve-month window. Distribution outside the named recipients
+  requires the CEO's written consent.<br><br>
+  <strong>{{ ORG_NAME }}</strong> · CyberSense Awareness Programme ·
+  Generated {{ generated_at.strftime('%Y-%m-%d %H:%M') }} UTC ·
+  Campaign ID {{ campaign.id }}
+</div>
+
+</body>
+</html>

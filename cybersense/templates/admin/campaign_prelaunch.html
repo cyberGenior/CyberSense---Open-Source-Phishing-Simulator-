@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+{% block content %}
+
+<div class="card card-narrow">
+  <p class="small muted">
+    <a href="{{ url_for('admin.campaign_detail', campaign_id=campaign.id) }}">&larr; Back to campaign</a>
+  </p>
+  <h2>Pre-launch checklist</h2>
+  <p class="muted small">
+    Campaign: <strong>{{ campaign.name }}</strong>
+    {% if campaign.prelaunch_completed_at %}
+      <br>Last completed: <strong>{{ campaign.prelaunch_completed_at.strftime('%Y-%m-%d %H:%M') }} UTC</strong>
+      by <strong>{{ campaign.prelaunch_by }}</strong>.
+      You can re-tick if anything has changed.
+    {% endif %}
+  </p>
+
+  <div class="flash flash-yellow mt-2">
+    <strong>This is your written confirmation.</strong>
+    The Launch button stays blocked until every item below is ticked.
+    The checklist is recorded in the audit log with your username and timestamp.
+    No campaign goes live without it.
+  </div>
+
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% for key, label in items %}
+    <label class="prelaunch-item">
+      <input type="checkbox" name="{{ key }}"
+             {% if checked.get(key) %}checked{% endif %}>
+      <span>{{ label }}</span>
+    </label>
+    {% endfor %}
+
+    <p class="mt-3">
+      <button type="submit" class="btn">Confirm &amp; activate Launch button</button>
+    </p>
+  </form>
+</div>
+
+<style>
+  .prelaunch-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--bg-elev-2); border: 1px solid var(--border-soft);
+    border-radius: var(--r-md); padding: 12px 14px; margin: 8px 0;
+    cursor: pointer; line-height: 1.45; font-size: 14px;
+    text-transform: none; letter-spacing: 0; color: var(--text); font-weight: 400;
+  }
+  .prelaunch-item input { margin-top: 3px; transform: scale(1.15); flex: 0 0 auto; }
+  .prelaunch-item:hover { border-color: var(--border); }
+  .prelaunch-item input:checked + span { color: var(--success); }
+</style>
+
+{% endblock %}

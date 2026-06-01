@@ -355,9 +355,64 @@ def campaign_detail(campaign_id: int):
     )
 
 
+# Pre-launch checklist items the operator must tick before Launch is allowed.
+PRELAUNCH_ITEMS = [
+    ("auth_memo",      "Authorisation memo for this specific campaign signed by Head of ICT"),
+    ("opt_out",        "HR has confirmed the current opt-out list and excluded targets are marked"),
+    ("soc_notified",   "SOC / on-call ICT contact has been notified that simulated phish is going out"),
+    ("killswitch",     "Kill-switch is reachable (you know the docker compose exec command)"),
+    ("preview",        "I have previewed the email template AND the landing page (both states)"),
+    ("test_send",      "I have sent a test email to my own mailbox in the last 24 hours"),
+    ("md_consent",     "If the lure impersonates a named executive: that person has written consent for THIS campaign"),
+]
+
+
+@admin_bp.route("/campaigns/<int:campaign_id>/prelaunch", methods=["GET", "POST"])
+@_basic_auth_required
+def prelaunch_checklist(campaign_id: int):
+    """Operator must complete this checklist before the Launch button activates.
+
+    Stored as JSON on Campaign.prelaunch_data; completion stamps
+    prelaunch_completed_at + prelaunch_by. Every check is audit-logged.
+    """
+    import json as _json
+    c = db.session.get(Campaign, campaign_id) or abort(404)
+    if request.method == "POST":
+        checked = {key: (request.form.get(key) == "on") for key, _ in PRELAUNCH_ITEMS}
+        missing = [label for key, label in PRELAUNCH_ITEMS if not checked[key]]
+        if missing:
+            flash(f"Pre-launch incomplete: {len(missing)} item(s) not ticked. "
+                  "The Launch button stays disabled until every item is confirmed.", "err")
+            return render_template("admin/campaign_prelaunch.html",
+                                   campaign=c, items=PRELAUNCH_ITEMS, checked=checked), 400
+        c.prelaunch_data = _json.dumps(checked)
+        c.prelaunch_completed_at = datetime.utcnow()
+        c.prelaunch_by = current_user.username
+        db.session.commit()
+        _audit("campaign.prelaunch_complete",
+               f"id={c.id} all 7 items ticked by {current_user.username}")
+        flash("Pre-launch checklist complete. The Launch button is now active.", "ok")
+        return redirect(url_for("admin.campaign_detail", campaign_id=c.id))
+    # GET: render the form
+    existing = {}
+    if c.prelaunch_data:
+        try:
+            existing = _json.loads(c.prelaunch_data)
+        except _json.JSONDecodeError:
+            existing = {}
+    return render_template("admin/campaign_prelaunch.html",
+                           campaign=c, items=PRELAUNCH_ITEMS, checked=existing)
+
+
 @admin_bp.post("/campaigns/<int:campaign_id>/launch")
 @_basic_auth_required
 def launch(campaign_id: int):
+    c = db.session.get(Campaign, campaign_id) or abort(404)
+    if not c.prelaunch_completed_at:
+        flash("Launch blocked — complete the pre-launch checklist first. "
+              "The checklist is the operator's written confirmation that "
+              "this campaign meets the programme's governance requirements.", "err")
+        return redirect(url_for("admin.prelaunch_checklist", campaign_id=c.id))
     try:
         summary = launch_campaign(campaign_id)
     except Exception as exc:  # noqa: BLE001 — show error to operator
@@ -465,6 +520,56 @@ def campaign_report(campaign_id: int):
         campaign=c, metrics=metrics,
         depts=sorted(by_dept.values(), key=lambda x: -x["click_pct"]),
         generated_at=datetime.utcnow(),
+    )
+
+
+@admin_bp.get("/campaigns/<int:campaign_id>/report.pdf")
+@_basic_auth_required
+def campaign_report_pdf(campaign_id: int):
+    """Render the campaign report as a paginated, well-formatted PDF.
+    Suitable for the quarterly executive pack or for Internal Audit."""
+    c = db.session.get(Campaign, campaign_id) or abort(404)
+    metrics = _campaign_metrics(c)
+    # Same dept breakdown logic as the HTML report
+    by_dept: dict[str, dict] = {}
+    for r in c.results:
+        dname = (r.target.department if r.target else "(target removed)") or "Unknown"
+        d = by_dept.setdefault(dname, {
+            "department": dname, "total": 0,
+            "opened": 0, "clicked": 0, "submitted": 0, "reported": 0,
+        })
+        d["total"] += 1
+        if r.opened_at: d["opened"] += 1
+        if r.clicked_at: d["clicked"] += 1
+        if r.submitted_at: d["submitted"] += 1
+        if r.reported_at: d["reported"] += 1
+    for d in by_dept.values():
+        t = d["total"] or 1
+        d["click_pct"] = round(100 * d["clicked"] / t, 1)
+        d["submit_pct"] = round(100 * d["submitted"] / t, 1)
+        d["report_pct"] = round(100 * d["reported"] / t, 1)
+    html = render_template(
+        "admin/campaign_report_pdf.html",
+        campaign=c, metrics=metrics,
+        depts=sorted(by_dept.values(), key=lambda x: -x["click_pct"]),
+        results=sorted(c.results,
+                       key=lambda r: (r.target.department or "" if r.target else "z",
+                                       r.target.email if r.target else "")),
+        generated_at=datetime.utcnow(),
+    )
+    # Render PDF
+    try:
+        from weasyprint import HTML
+    except ImportError:
+        abort(501, description="PDF generation requires weasyprint to be installed.")
+    pdf_bytes = HTML(string=html, base_url=request.url_root).write_pdf()
+    _audit("campaign.export_pdf", f"id={c.id} bytes={len(pdf_bytes)}")
+    safe_name = c.name.replace(" ", "_").replace("/", "-")[:80]
+    fname = f"{safe_name}-report.pdf"
+    return Response(
+        pdf_bytes,
+        mimetype="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
     )
 
 

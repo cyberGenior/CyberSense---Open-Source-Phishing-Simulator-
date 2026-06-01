@@ -18,6 +18,32 @@
 
 services:
 
+  # ───────────────────────────────────────────────────────────────────────────
+  # Postgres database — primary store for campaigns, results, audit log, users.
+  # Data lives in ./postgres_data on the HOST. This is a bind-mount, not a
+  # named volume, so `docker compose down -v` does NOT touch it. Survives
+  # accidental volume removal entirely.
+  # ───────────────────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: cybersense_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cybersense}
+      POSTGRES_USER: ${POSTGRES_USER:-cybersense}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    networks:
+      - cybersense_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cybersense} -d ${POSTGRES_DB:-cybersense}"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    # No host port exposure — only reachable from inside cybersense_net
+
   cybersense:
     build:
       context: .
@@ -25,11 +51,16 @@ services:
     image: cybersense:latest
     container_name: cybersense
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
       # Required
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      # Postgres connection
+      SQLALCHEMY_DATABASE_URI: ${SQLALCHEMY_DATABASE_URI:-postgresql+psycopg2://cybersense:${POSTGRES_PASSWORD}@postgres:5432/cybersense}
       # Branding / domain
       CYBERSENSE_DOMAIN: ${CYBERSENSE_DOMAIN:-your-org-portal.example.com}
       # Public URL the recipients' browsers will be told to use.
@@ -45,10 +76,9 @@ services:
       # Kill switch — set to 1 to halt all sends + return 410 on phish endpoints
       KILLSWITCH: ${KILLSWITCH:-0}
     volumes:
-      # SQLite DB + audit log + caught mail
+      # SMTP catcher .eml output + killswitch file + legacy SQLite (if any)
       - cybersense_data:/app/instance
       # Backups land HERE — a host-side folder. Survives `docker compose down -v`.
-      # NEVER store this on the cybersense_data volume.
       - ./backups:/app/backups
     expose:
       - "5000"
@@ -59,7 +89,7 @@ services:
              "curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:5000/healthz | grep -E '^200$' > /dev/null"]
       interval: 30s
       timeout: 5s
-      start_period: 20s
+      start_period: 30s
       retries: 3
 
   # ───────────────────────────────────────────────────────────────────────────

@@ -13,11 +13,31 @@
      {% if campaign.closed_at %}&nbsp;|&nbsp; Closed: <strong>{{ campaign.closed_at.strftime('%Y-%m-%d %H:%M') }}</strong> UTC{% endif %}
   </p>
 
+  {% if campaign.status == 'draft' %}
+  <div class="flash {{ 'ok' if campaign.prelaunch_completed_at else 'err' }}" style="margin-top:14px;">
+    {% if campaign.prelaunch_completed_at %}
+      <strong>✓ Pre-launch checklist complete.</strong>
+      Confirmed {{ campaign.prelaunch_completed_at.strftime('%Y-%m-%d %H:%M') }} UTC
+      by <strong>{{ campaign.prelaunch_by }}</strong>. Launch button is active.
+      &nbsp;<a href="{{ url_for('admin.prelaunch_checklist', campaign_id=campaign.id) }}">Re-tick</a>
+    {% else %}
+      <strong>Pre-launch checklist required.</strong>
+      The Launch button is blocked until you confirm seven governance items.
+      &nbsp;<a href="{{ url_for('admin.prelaunch_checklist', campaign_id=campaign.id) }}"><strong>Open checklist &rarr;</strong></a>
+    {% endif %}
+  </div>
+  {% endif %}
+
   <div style="display:flex;gap:10px;align-items:center;">
     {% if campaign.status == 'draft' %}
     <form method="post" action="{{ url_for('admin.launch', campaign_id=campaign.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button class="btn" type="submit">Launch campaign</button>
+      <button class="btn" type="submit"
+              {% if not campaign.prelaunch_completed_at %}disabled
+                style="opacity:0.4;cursor:not-allowed;"
+                title="Complete the pre-launch checklist first."{% endif %}>
+        Launch campaign
+      </button>
     </form>
     {% elif campaign.status == 'running' %}
     <form method="post" action="{{ url_for('admin.close', campaign_id=campaign.id) }}">
