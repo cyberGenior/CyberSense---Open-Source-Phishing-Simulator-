@@ -13,6 +13,15 @@ and the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 - Open-source release preparation: LICENSE (AGPL-3.0-or-later), README,
   CONTRIBUTING, SECURITY, this CHANGELOG, GitHub issue & PR templates,
   open-core boundary documentation.
+- Full GNU AGPL-3.0 licence text installed into `LICENSE` (replacing the
+  placeholder notice) with the CyberSense Zambia copyright/attribution and
+  dual-licensing header on top.
+- `AUTHORS` file naming CyberSense Zambia and the initial maintainer.
+- Round-2 "primed-audience" content set — four phishing email templates
+  (H1 close variance, Board risk paper, broker treaty query / BEC, CFO audit
+  queries) and two landing pages (document review credential lure, broker
+  collaboration click-only), all generic/own-org themed with the
+  no-third-party-brand and no-credential-storage rails intact.
 - `docs/14_open_core_split.md` — explicit list of what's in the open core
   vs the commercial premium tier.
 - `DISCLAIMER.md` — controlled-environment / internal-use-only / no-liability

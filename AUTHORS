@@ -1,0 +1,27 @@
+# Authors and maintainers
+
+CyberSense is developed and maintained by CyberSense Zambia and its
+contributors. This file lists the people and entities behind the project.
+
+## Project owner / publishing entity
+
+- **CyberSense Zambia**
+
+## Initial author & maintainer
+
+- **Julius Mwashibulukwa** <juliusmwashibulukwa12@gmail.com>
+  ICT Assistant, Zambia Reinsurance PLC — original author of the campaign
+  engine, governance documentation set, and the open-source release.
+
+## Contributors
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Everyone
+who lands a merged pull request is added here. To add yourself, include the
+change to this file in your PR.
+
+<!-- Add new contributors below, one per line: Name <email> — what you did -->
+
+---
+
+Copyright (C) 2026 CyberSense Zambia and contributors.
+Licensed under AGPL-3.0-or-later. See [LICENSE](LICENSE).
