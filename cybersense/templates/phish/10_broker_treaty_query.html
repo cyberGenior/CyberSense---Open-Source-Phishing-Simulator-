@@ -1,0 +1,72 @@
+<!--
+  Template 10 — Broker Treaty Query / BEC (Hardest, real-world reinsurer threat)
+  Subject: Re: 2026/27 Aviation Hull — outstanding cedant queries before bind
+  Target group: Senior Underwriting, Heads of Technical, CFO, Reinsurance
+                Accounting. Anyone who has authority on treaty placements.
+  Hook: This is THE phishing pattern that catches reinsurers in the wild.
+        A broker — apparently from a real broker your company deals with —
+        emails about a treaty in active placement, asks for a quick action
+        before a binding deadline. The recipient's workflow IS opening
+        broker emails and acting on them.
+
+  CRITICAL: the broker firm referenced ("Liyangu Reinsurance Brokers Ltd")
+  is FICTITIOUS — invented for this exercise, not a real Lloyd's / London
+  / regional broker. Do not change this to a real broker name; that would
+  cross the impersonation boundary in docs/02_scope_and_operations.md.
+
+  Three deliberate red flags:
+    1. The broker is not on {{ ORG_NAME }}'s verified-brokers list (check
+       the binding-authority register). The first defensive step against
+       broker-channel BEC is "is this counterparty on our register".
+    2. "Re:" implies a thread that doesn't exist on the recipient's side.
+    3. The bind-by date manufactures soft urgency without saying "urgent" —
+       binding-authority discipline gives this lure its plausibility.
+
+  PAIR WITH: landing 06 (broker portal click-only) — credentials are not
+  the realistic goal here; the click + read alone is the failure mode in
+  real BEC.
+-->
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body style="margin:0;font-family:Calibri,Segoe UI,Arial,sans-serif;color:#222;background:#fff;">
+<div style="max-width:620px;margin:0 auto;padding:22px;">
+
+<p>{{ FirstName or "Colleagues" }},</p>
+
+<p>Further to our earlier exchange on the 2026/27 Aviation Hull renewal,
+the cedant has come back with a short list of outstanding queries on
+cessions percentages &mdash; mostly limit interpretation, nothing on the
+rating. We have committed to revert by Wednesday COB so we can keep the
+1 July inception date in play.</p>
+
+<p>The latest schedule of cessions with the cedant's annotations is on
+our broker portal &mdash; could you pull it down at your end and give
+us a steer on the two flagged lines (the cedant has marked them in
+red)?</p>
+
+<p style="margin:22px 0;">
+  <a href="{{ URL }}"
+     style="color:#1d4e89;text-decoration:underline;font-weight:600;">
+    open the cedant-annotated schedule of cessions
+  </a>
+</p>
+
+<p>If you can confirm we're still good to bind on the existing share, I
+will send the formal acceptance up the chain on our side and we can keep
+this clean. Happy to jump on a call if any of the queries need
+unpacking.</p>
+
+<p>Kind regards,<br>
+<strong>Bwalya Mwape</strong><br>
+Treaty Placement &mdash; Aviation &amp; Specialty<br>
+<strong>Liyangu Reinsurance Brokers Ltd</strong></p>
+
+<p style="font-size:11px;color:#777;border-top:1px solid #eee;padding-top:8px;margin-top:18px;">
+This communication is intended solely for the named addressee. If you
+have received this message in error, please notify the sender and
+delete it. Liyangu Reinsurance Brokers Ltd is authorised and regulated
+in its place of incorporation.
+</p>
+
+</div>
+</body></html>

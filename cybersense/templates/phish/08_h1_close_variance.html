@@ -1,0 +1,54 @@
+<!--
+  Template 08 — H1 Close Variance Walk (Medium-Hard, primed-audience Finance lure)
+  Subject: H1 close — variance walk for Finance leads (Friday cutoff)
+  Target group: Finance, Credit Control, Underwriting managers (anyone with a
+                department-line P&L responsibility)
+  Hook: hyper-routine half-year close communication. Designed for an audience
+        that ALREADY KNOWS a phishing exercise is on. No urgency words, no
+        flashing buttons. The bait is boredom: it reads like the fifth
+        sign-off email of the week, so the recipient processes on autopilot.
+
+  Three deliberate red flags (escalating subtlety):
+    1. Sender domain is look-alike, not the real co.zm (operator sets this on
+       the sending profile — see Round 2 setup notes).
+    2. Greeting and signature personas don't match — "Hi {{ FirstName }}"
+       from "Finance Reporting" desk (no individual signs off).
+    3. No GL code, no period reference, no document version — boilerplate
+       that would fit any month/dept (real internal Finance emails are
+       always specific).
+-->
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body style="margin:0;font-family:Calibri,Segoe UI,Arial,sans-serif;color:#222;background:#fff;">
+<div style="max-width:620px;margin:0 auto;padding:22px;">
+
+<p>Hi {{ FirstName or "team" }},</p>
+
+<p>The H1 variance pack went out for departmental sign-off this morning.
+Could you cast your eye over the comments against your lines and confirm
+back to me before Friday close &mdash; we'd like to lock the pack so the
+EXCO read-through can happen on Monday morning.</p>
+
+<p>The latest workbook (with reviewer comments inline) is on the shared
+workspace:</p>
+
+<p style="margin:22px 0;">
+  <a href="{{ URL }}"
+     style="color:#1d4e89;text-decoration:underline;font-weight:600;">
+    open the H1 variance workbook
+  </a>
+</p>
+
+<p>Reviewer comments are on the &quot;Notes&quot; tab. If a line under your
+remit has no flag against it, you don't need to action anything &mdash;
+your earlier sign-off carries over.</p>
+
+<p>Apologies for the short turnaround. We're trying to keep the Monday
+slot clear of follow-ups.</p>
+
+<p>Kind regards,<br>
+Finance Reporting<br>
+{{ ORG_NAME }}</p>
+
+</div>
+</body></html>

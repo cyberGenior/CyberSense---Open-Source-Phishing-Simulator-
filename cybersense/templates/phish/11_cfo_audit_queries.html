@@ -1,0 +1,71 @@
+<!--
+  Template 11 — CFO Audit Queries (Hard, primed-audience Finance lure)
+  Subject: Audit queries — need responses by 16:00 today
+  Target group: Finance, Reinsurance Accounting, anyone who touches the
+                audit query-response cycle (Heads of Finance, financial
+                accountants, treaty accountants, IBNR analysts)
+  Hook: The CFO is forwarding fresh auditor queries with a same-day
+        deadline. Four behavioural levers pull simultaneously:
+          (a) Curiosity     — "is MY section in there?"
+          (b) Authority     — direct from the CFO, deference is reflexive
+          (c) Routine       — audit Q&A response is genuine Finance work
+          (d) Reputation    — same-day deadline + visibility to the CFO
+        For a primed audience, this beats boredom-bait because the click
+        feels like normal Finance work, not like a phish.
+
+  CRITICAL governance — this template uses CFO display-name spoofing.
+  BEFORE LAUNCH you MUST have the named CFO's written consent for this
+  specific campaign (pre-launch checklist item `md_consent` applies).
+  Sending profile MUST use a look-alike domain you control — never the
+  real internal CFO mailbox.
+
+  Three deliberate red flags (escalating subtlety):
+    1. Sender domain look-alike (set on the sending profile).
+    2. The "review pack" link is hosted externally, not on the internal
+       audit drive where the real audit pack always lives.
+    3. No specificity — a real CFO audit-query email would:
+         - Name the auditor firm and the audit partner / IA lead;
+         - Name YOUR specific section (not generic "your section");
+         - Reference the actual query numbers (Q3.4, Q5.1, …);
+         - CC the Head of Internal Audit and the IA seniors.
+       This one has none of that — vague enough to apply to anyone.
+
+  PAIR WITH: landing 05 (Document Review Portal — credential learning).
+-->
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body style="margin:0;font-family:Calibri,Segoe UI,Arial,sans-serif;color:#222;background:#fff;">
+<div style="max-width:620px;margin:0 auto;padding:22px;">
+
+<p>Team,</p>
+
+<p>The auditors came back this morning with a fresh batch of queries on
+the half-year pack &mdash; they want our management responses back by
+Friday so they can close out fieldwork on time.</p>
+
+<p>I've put my preliminary notes against the queries that touch our
+function, together with the sections I'd like each of you to pick up.
+The review pack with my notes is here:</p>
+
+<p style="margin:22px 0;">
+  <a href="{{ URL }}"
+     style="color:#0b3d2e;text-decoration:underline;font-weight:600;">
+    open the audit Q&amp;A review pack
+  </a>
+</p>
+
+<p>{{ FirstName or "All" }} &mdash; your section is in the pack. Please
+prioritise the queries flagged <strong>red</strong>; those are the ones
+the auditors need a position on before they wrap fieldwork. Amber items
+can wait until Monday.</p>
+
+<p>I'll be at my desk from 14:00 working through whatever has come in.
+If you can have your responses in by <strong>16:00</strong> I'll sign
+off and send the consolidated pack up before EOD.</p>
+
+<p>Thanks,<br>
+<strong>Chief Financial Officer</strong><br>
+{{ ORG_NAME }}</p>
+
+</div>
+</body></html>

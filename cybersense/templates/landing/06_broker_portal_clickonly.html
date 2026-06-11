@@ -1,0 +1,104 @@
+<!--
+  Landing 06 — Broker Collaboration Portal (click-only → teaching pivot)
+  Paired with: template 10 (broker treaty query)
+  capture_submit: FALSE — there is no form to submit; the click alone is
+                  the failure event
+
+  Why click-only: in real broker-impersonation BEC against reinsurers the
+  click + READ is the loss. The recipient absorbs cession figures, ban-by
+  dates and instructions, then acts in the next email of the day —
+  forwarding the "broker's" amended bank details to AP, instructing the
+  treasury team to issue, or agreeing to a placement that doesn't exist.
+  Credential capture is not the attacker's goal. So this landing teaches
+  the lesson against THAT pattern, not the generic "you entered a password"
+  pattern.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{% if Submitted %}Awareness exercise &middot; {{ ORG_NAME }}{% else %}Broker collaboration portal{% endif %}</title>
+<style>
+  body { font-family: Segoe UI, Calibri, Arial, sans-serif; background:#f3f4f6; margin:0; color:#222; }
+  .wrap { max-width: 620px; margin: 56px auto; background:#fff; border:1px solid #e1e5ea; border-radius: 6px; padding: 28px 32px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  h1 { margin: 0 0 6px; color:#0b3d2e; font-size: 22px; }
+  h2 { color:#0b3d2e; font-size: 16px; margin: 22px 0 8px; }
+  .ok { background:#e6f4ea; border-left:4px solid #2e8b57; padding:16px; border-radius:4px; }
+  .flag { background:#fde8e8; border-left:4px solid #c0392b; padding:12px 14px; border-radius:4px; margin:12px 0; font-size: 14px; }
+  .bec { background:#fff4e5; border-left:4px solid #d97706; padding:14px 16px; border-radius:4px; margin:14px 0; font-size: 14px; }
+  .small { font-size: 12px; color:#666; }
+  ol li { margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>This was a broker-impersonation phishing test.</h1>
+  <p class="small">{{ ORG_NAME }} &middot; phishing-awareness exercise &middot; <em>{{ CampaignName }}</em></p>
+
+  <div class="ok" style="margin-top:14px;">
+    <strong>You reached this page by clicking the link in the email.</strong>
+    Nothing else was needed for this lure to succeed against you &mdash;
+    in real broker-channel BEC, the attacker doesn't need a password.
+    They need you to <em>read and act on</em> what they sent.
+  </div>
+
+  <div class="bec">
+    <strong>Why this lure matters more than most.</strong>
+    Broker-impersonation against reinsurers is the single most expensive
+    phishing pattern in our market. The attacker mimics a broker you
+    deal with, references a real treaty placement, and asks for a small
+    routine action &mdash; confirm a cession share, accept amended bank
+    details for the next premium, agree to bind. The loss isn't a
+    password. The loss is a payment, an unauthorised bind, or trade-secret
+    disclosure to a counterparty who isn't who they claim to be.
+  </div>
+
+  <h2>The three checks this email should have failed</h2>
+
+  <div class="flag">
+    <strong>Check 1 &mdash; is this broker on our register?</strong>
+    "Liyangu Reinsurance Brokers Ltd" is fictitious &mdash; we made it up
+    for this exercise. Every real broker we transact with is on the
+    binding-authority and approved-counterparty register. If a broker name
+    isn't on that list, stop, check, and call the head of Technical before
+    doing anything the email asks.
+  </div>
+
+  <div class="flag">
+    <strong>Check 2 &mdash; is the "Re:" thread real?</strong>
+    The subject line started with "Re:" &mdash; implying there was an
+    earlier exchange. Search your Sent folder for the thread. If there
+    isn't one, treat the whole message as suspect, no matter how routine
+    it reads.
+  </div>
+
+  <div class="flag">
+    <strong>Check 3 &mdash; out-of-band confirmation on anything that moves money or commits the company.</strong>
+    Before you confirm a share, accept amended bank details, agree to bind, or
+    forward instructions internally on the back of a broker email,
+    pick up the phone &mdash; on a number you already have on file, not a
+    number printed in the email itself.
+  </div>
+
+  <h2>What to do next time</h2>
+  <ol>
+    <li>Don't reply to the email. Don't forward it internally as
+        actionable. Both confirm to the attacker that they reached a live mailbox.</li>
+    <li>Forward the suspicious mail to <strong>{{ ReportMailbox }}</strong>
+        and call the head of Technical or ICT directly.</li>
+    <li>If you've already acted on a real (non-simulated) broker email
+        &mdash; cession confirmed, bank details changed, or instruction forwarded
+        &mdash; raise it immediately. Speed of disclosure is the difference between a
+        near-miss and a payment that can't be recalled.</li>
+  </ol>
+
+  <p class="small" style="margin-top:24px;">
+    Exercise reference: <em>{{ CampaignName }}</em> &middot; {{ RID }}<br>
+    No data was stored from your click beyond the timestamp and your
+    recipient ID. Nothing you typed (if anything) was read.
+  </p>
+
+</div>
+</body>
+</html>
