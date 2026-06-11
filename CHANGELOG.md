@@ -33,6 +33,15 @@ and the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
   maintainer: Julius Mwashibulukwa).
 - Minimal GitHub Actions CI workflow running the smoke test on push / PR.
 
+### Changed
+- Repository home updated to the public GitHub URL across README,
+  CONTRIBUTING, SECURITY, LICENSE and the login-page disclaimer link.
+
+### Removed
+- Dead `_basic_auth_required` alias and its now-unused `wraps` import;
+  all admin routes call `@login_required` directly and the module
+  docstring no longer claims Basic Auth.
+
 ---
 
 ## [0.1.0-pre-alpha] — 2026-05-21
@@ -85,9 +94,8 @@ been in single-tenant use at one Zambian reinsurance firm.
 - Documentation references `{your organisation}` in many places — these will be
   parameterised in Phase 1 of the multi-tenant work (see
   `docs/13_saas_roadmap.md`)
-- 11 call sites use the deprecated `datetime.utcnow()`; planned cleanup
-- `_basic_auth_required` is a dead alias for `login_required` and will
-  be removed
+- Several call sites use the deprecated `datetime.utcnow()`; planned
+  cleanup (all are consistent naive-UTC, so behaviour is unaffected)
 - Quick-tunnel mode in `docker-compose.yml` rotates the URL on every
   cloudflared restart; switch to named-tunnel mode for stable URLs
 - Only one automated test exists (the smoke test); more coverage planned

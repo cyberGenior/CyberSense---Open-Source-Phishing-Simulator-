@@ -64,8 +64,8 @@ governance documents in `docs/` are real templates from that deployment.
 ## Quick start — Docker
 
 ```bash
-git clone https://github.com/ZedicExtreme/cybersense.git
-cd cybersense
+git clone https://github.com/cyberGenior/CyberSense---Open-Source-Phishing-Simulator-.git
+cd CyberSense---Open-Source-Phishing-Simulator-
 cp .env.example .env
 # edit .env — set SECRET_KEY and ADMIN_PASSWORD at minimum
 docker compose up -d --build

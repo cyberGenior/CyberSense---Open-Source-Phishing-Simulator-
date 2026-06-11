@@ -31,7 +31,7 @@ issue alerts attackers to the vulnerability before there's a fix.
 
 Instead, please use **GitHub's private security advisory mechanism**:
 
-1. Go to https://github.com/ZedicExtreme/cybersense/security/advisories/new
+1. Go to https://github.com/cyberGenior/CyberSense---Open-Source-Phishing-Simulator-/security/advisories/new
 2. Submit a draft advisory with details
 
 If that channel is unavailable, email the maintainer at:
@@ -42,7 +42,7 @@ juliusmwashibulukwa12@gmail.com
 
 Subject prefix: `[CYBERSENSE-SECURITY]`. Use PGP if you have the
 maintainer's public key (published on the
-[@ZedicExtreme](https://github.com/ZedicExtreme) GitHub profile when
+[@cyberGenior](https://github.com/cyberGenior) GitHub profile when
 available); otherwise plain email is acceptable for the initial report
 and we can move to encrypted channels for follow-up.
 

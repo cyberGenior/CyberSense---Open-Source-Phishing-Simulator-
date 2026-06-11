@@ -5,7 +5,7 @@ shouldn't be a luxury for big organisations — please help keep it that way.
 
 CyberSense is maintained by **CyberSense Zambia**. The initial maintainer
 is Julius Mwashibulukwa (juliusmwashibulukwa12@gmail.com,
-[@ZedicExtreme](https://github.com/ZedicExtreme) on GitHub).
+[@cyberGenior](https://github.com/cyberGenior) on GitHub).
 
 This document covers the rules. Read it before opening a pull request.
 Also read [DISCLAIMER.md](DISCLAIMER.md) — by contributing you confirm
@@ -72,8 +72,8 @@ See [`cybersense/config.py`](cybersense/config.py) for the existing pattern.
 ## Development setup
 
 ```bash
-git clone https://github.com/ZedicExtreme/cybersense.git
-cd cybersense
+git clone https://github.com/cyberGenior/CyberSense---Open-Source-Phishing-Simulator-.git
+cd CyberSense---Open-Source-Phishing-Simulator-
 python -m venv .venv
 source .venv/bin/activate    # PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -174,7 +174,7 @@ are signed.
 
 ## Reporting bugs
 
-Open a [GitHub issue](https://github.com/ZedicExtreme/cybersense/issues/new)
+Open a [GitHub issue](https://github.com/cyberGenior/CyberSense---Open-Source-Phishing-Simulator-/issues/new)
 with:
 
 - What you expected to happen
@@ -210,7 +210,7 @@ PR or a Discussion to coordinate.
 ## Maintainers
 
 - **CyberSense Zambia** (publishing entity)
-- **Initial maintainer:** Julius Mwashibulukwa &mdash; [@ZedicExtreme](https://github.com/ZedicExtreme) &mdash; juliusmwashibulukwa12@gmail.com
+- **Initial maintainer:** Julius Mwashibulukwa &mdash; [@cyberGenior](https://github.com/cyberGenior) &mdash; juliusmwashibulukwa12@gmail.com
 
 To join the maintainer team, demonstrate a few merged PRs and we'll
 invite you.

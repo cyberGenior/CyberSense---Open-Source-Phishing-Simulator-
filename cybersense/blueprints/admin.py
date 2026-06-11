@@ -1,12 +1,12 @@
 """Admin web UI — minimal CRUD plus a results dashboard.
 
-Authentication is intentionally simple here (single-admin Basic Auth via env
-vars) because this is a Windows-local dev/demo deployment. In production swap
-for Flask-Login + the company's SSO/OIDC.
+Authentication uses Flask-Login: every route below is gated by
+``@login_required`` and the single default admin is forced to change its
+password on first login. In a larger deployment, swap for the company's
+SSO/OIDC.
 """
 from __future__ import annotations
 
-from functools import wraps
 from collections import Counter
 from datetime import datetime, timedelta
 
@@ -30,12 +30,6 @@ from ..scheduler import launch_campaign, close_campaign
 from .learn import make_magic_link
 
 admin_bp = Blueprint("admin", __name__, template_folder="../templates/admin")
-
-
-def _basic_auth_required(f):
-    """Back-compat alias — every admin route uses @login_required now, but
-    keeping this name available avoids breaking any forgotten usage."""
-    return login_required(f)
 
 
 def _audit(action: str, detail: str = "") -> None:
@@ -449,7 +443,7 @@ def _risk_band(score: int) -> str:
 
 
 @admin_bp.get("/people")
-@_basic_auth_required
+@login_required
 def people_view():
     """Per-person cumulative behaviour across ALL campaigns.
 
@@ -535,7 +529,7 @@ def people_view():
 
 
 @admin_bp.get("/")
-@_basic_auth_required
+@login_required
 def dashboard():
     campaigns = Campaign.query.order_by(Campaign.created_at.desc()).all()
     stats = {
@@ -551,7 +545,7 @@ def dashboard():
 
 # ---- Campaigns ----
 @admin_bp.get("/campaigns/new")
-@_basic_auth_required
+@login_required
 def new_campaign_form():
     preselect = {
         "group_id": request.args.get("group_id", type=int),
@@ -571,7 +565,7 @@ def new_campaign_form():
 
 
 @admin_bp.post("/campaigns/new")
-@_basic_auth_required
+@login_required
 def create_campaign():
     from datetime import datetime as _dt
     launch_at_str = (request.form.get("launch_at") or "").strip()
@@ -600,7 +594,7 @@ def create_campaign():
 
 
 @admin_bp.get("/campaigns/<int:campaign_id>/edit")
-@_basic_auth_required
+@login_required
 def edit_campaign_form(campaign_id: int):
     c = db.session.get(Campaign, campaign_id) or abort(404)
     if c.status != "draft":
@@ -619,7 +613,7 @@ def edit_campaign_form(campaign_id: int):
 
 
 @admin_bp.post("/campaigns/<int:campaign_id>/edit")
-@_basic_auth_required
+@login_required
 def update_campaign(campaign_id: int):
     from datetime import datetime as _dt
     c = db.session.get(Campaign, campaign_id) or abort(404)
@@ -663,7 +657,7 @@ def update_campaign(campaign_id: int):
 
 
 @admin_bp.get("/campaigns/<int:campaign_id>")
-@_basic_auth_required
+@login_required
 def campaign_detail(campaign_id: int):
     c = db.session.get(Campaign, campaign_id) or abort(404)
     results = Result.query.filter_by(campaign_id=c.id).all()
@@ -725,7 +719,7 @@ PRELAUNCH_ITEMS = [
 
 
 @admin_bp.route("/campaigns/<int:campaign_id>/prelaunch", methods=["GET", "POST"])
-@_basic_auth_required
+@login_required
 def prelaunch_checklist(campaign_id: int):
     """Operator must complete this checklist before the Launch button activates.
 
@@ -762,7 +756,7 @@ def prelaunch_checklist(campaign_id: int):
 
 
 @admin_bp.post("/campaigns/<int:campaign_id>/launch")
-@_basic_auth_required
+@login_required
 def launch(campaign_id: int):
     c = db.session.get(Campaign, campaign_id) or abort(404)
     if not c.prelaunch_completed_at:
@@ -787,7 +781,7 @@ def launch(campaign_id: int):
 
 
 @admin_bp.post("/campaigns/<int:campaign_id>/close")
-@_basic_auth_required
+@login_required
 def close(campaign_id: int):
     close_campaign(campaign_id)
     grace = current_app.config.get("CAMPAIGN_CLOSE_GRACE_HOURS", 12)
@@ -799,7 +793,7 @@ def close(campaign_id: int):
 
 
 @admin_bp.post("/campaigns/<int:campaign_id>/resend-non-clickers")
-@_basic_auth_required
+@login_required
 def resend_non_clickers(campaign_id: int):
     """Re-send the lure to anyone who hasn't clicked yet, using the CURRENT
     tunnel URL. Designed for the case where cloudflared rotated since launch
@@ -861,7 +855,7 @@ def resend_non_clickers(campaign_id: int):
 
 
 @admin_bp.post("/campaigns/<int:campaign_id>/reopen")
-@_basic_auth_required
+@login_required
 def reopen(campaign_id: int):
     """Reopen a closed campaign.
 
@@ -938,7 +932,7 @@ def _campaign_metrics(c: Campaign) -> dict:
 
 
 @admin_bp.get("/campaigns/<int:campaign_id>/report")
-@_basic_auth_required
+@login_required
 def campaign_report(campaign_id: int):
     """Printable single-page report with all metrics + dates.
     Aggregate-style; safe to show to management."""
@@ -971,7 +965,7 @@ def campaign_report(campaign_id: int):
 
 
 @admin_bp.get("/campaigns/<int:campaign_id>/report.pdf")
-@_basic_auth_required
+@login_required
 def campaign_report_pdf(campaign_id: int):
     """Render the campaign report as a paginated, well-formatted PDF.
     Suitable for the quarterly executive pack or for Internal Audit."""
@@ -1021,7 +1015,7 @@ def campaign_report_pdf(campaign_id: int):
 
 
 @admin_bp.get("/campaigns/<int:campaign_id>/export.csv")
-@_basic_auth_required
+@login_required
 def campaign_export_csv(campaign_id: int):
     """Full per-recipient row dump for Internal Audit / external auditor."""
     import csv, io
@@ -1082,7 +1076,7 @@ def _non_clicker_target_ids(campaign: Campaign) -> list[int]:
 
 
 @admin_bp.get("/campaigns/<int:campaign_id>/followup_count")
-@_basic_auth_required
+@login_required
 def followup_count(campaign_id: int):
     """Lightweight JSON endpoint — used by the detail page to show how many
     non-clickers a follow-up would target. (Not currently called by JS;
@@ -1093,7 +1087,7 @@ def followup_count(campaign_id: int):
 
 
 @admin_bp.post("/campaigns/<int:campaign_id>/followup")
-@_basic_auth_required
+@login_required
 def create_followup(campaign_id: int):
     """Create a new Group containing this campaign's non-clickers, then
     redirect to the new-campaign form with same landing + sender pre-filled."""
@@ -1142,7 +1136,7 @@ def create_followup(campaign_id: int):
 
 
 @admin_bp.post("/campaigns/<int:campaign_id>/delete")
-@_basic_auth_required
+@login_required
 def delete_campaign(campaign_id: int):
     c = db.session.get(Campaign, campaign_id) or abort(404)
     name = c.name
@@ -1156,14 +1150,14 @@ def delete_campaign(campaign_id: int):
 
 # ---- Sending profiles ----
 @admin_bp.get("/sending_profiles")
-@_basic_auth_required
+@login_required
 def list_sending_profiles():
     profiles = SendingProfile.query.order_by(SendingProfile.name).all()
     return render_template("admin/sending_profiles.html", profiles=profiles)
 
 
 @admin_bp.route("/sending_profiles/new", methods=["GET", "POST"])
-@_basic_auth_required
+@login_required
 def new_sending_profile():
     if request.method == "POST":
         sp = SendingProfile(
@@ -1184,7 +1178,7 @@ def new_sending_profile():
 
 
 @admin_bp.route("/sending_profiles/<int:sp_id>/edit", methods=["GET", "POST"])
-@_basic_auth_required
+@login_required
 def edit_sending_profile(sp_id: int):
     sp = db.session.get(SendingProfile, sp_id) or abort(404)
     if request.method == "POST":
@@ -1206,7 +1200,7 @@ def edit_sending_profile(sp_id: int):
 
 
 @admin_bp.post("/sending_profiles/<int:sp_id>/delete")
-@_basic_auth_required
+@login_required
 def delete_sending_profile(sp_id: int):
     sp = db.session.get(SendingProfile, sp_id) or abort(404)
     used_by = Campaign.query.filter_by(sending_profile_id=sp.id).count()
@@ -1223,7 +1217,7 @@ def delete_sending_profile(sp_id: int):
 
 
 @admin_bp.post("/sending_profiles/<int:sp_id>/test")
-@_basic_auth_required
+@login_required
 def test_sending_profile(sp_id: int):
     """Send a single test message to the operator's own address."""
     from ..mailer import send as smtp_send, MailerError
@@ -1244,14 +1238,14 @@ def test_sending_profile(sp_id: int):
 
 # ---- Groups & targets ----
 @admin_bp.get("/groups")
-@_basic_auth_required
+@login_required
 def list_groups():
     groups = Group.query.order_by(Group.name).all()
     return render_template("admin/groups.html", groups=groups)
 
 
 @admin_bp.route("/groups/new", methods=["GET", "POST"])
-@_basic_auth_required
+@login_required
 def new_group():
     if request.method == "POST":
         g = Group(name=request.form["name"].strip())
@@ -1266,7 +1260,7 @@ def new_group():
 
 
 @admin_bp.route("/groups/<int:group_id>/edit", methods=["GET", "POST"])
-@_basic_auth_required
+@login_required
 def edit_group(group_id: int):
     g = db.session.get(Group, group_id) or abort(404)
     if request.method == "POST":
@@ -1284,7 +1278,7 @@ def edit_group(group_id: int):
 
 
 @admin_bp.post("/groups/<int:group_id>/delete")
-@_basic_auth_required
+@login_required
 def delete_group(group_id: int):
     g = db.session.get(Group, group_id) or abort(404)
     used_by = Campaign.query.filter_by(group_id=g.id).count()
@@ -1300,7 +1294,7 @@ def delete_group(group_id: int):
 
 
 @admin_bp.post("/groups/<int:group_id>/targets/<int:target_id>/exclude")
-@_basic_auth_required
+@login_required
 def toggle_exclude_target(group_id: int, target_id: int):
     t = db.session.get(Target, target_id) or abort(404)
     t.excluded = not t.excluded
@@ -1311,14 +1305,14 @@ def toggle_exclude_target(group_id: int, target_id: int):
 
 # ---- Email templates ----
 @admin_bp.get("/templates")
-@_basic_auth_required
+@login_required
 def list_templates():
     templates = EmailTemplate.query.order_by(EmailTemplate.name).all()
     return render_template("admin/templates.html", templates=templates)
 
 
 @admin_bp.route("/templates/new", methods=["GET", "POST"])
-@_basic_auth_required
+@login_required
 def new_template():
     if request.method == "POST":
         t = EmailTemplate(
@@ -1337,7 +1331,7 @@ def new_template():
 
 
 @admin_bp.route("/templates/<int:tmpl_id>/edit", methods=["GET", "POST"])
-@_basic_auth_required
+@login_required
 def edit_template(tmpl_id: int):
     t = db.session.get(EmailTemplate, tmpl_id) or abort(404)
     if request.method == "POST":
@@ -1354,7 +1348,7 @@ def edit_template(tmpl_id: int):
 
 
 @admin_bp.post("/templates/<int:tmpl_id>/delete")
-@_basic_auth_required
+@login_required
 def delete_template(tmpl_id: int):
     t = db.session.get(EmailTemplate, tmpl_id) or abort(404)
     used_by = Campaign.query.filter_by(template_id=t.id).count()
@@ -1372,7 +1366,7 @@ def delete_template(tmpl_id: int):
 
 
 @admin_bp.get("/templates/<int:tmpl_id>/preview")
-@_basic_auth_required
+@login_required
 def preview_template(tmpl_id: int):
     """Render the template with sample context so the operator sees what
     a recipient would see. Uses fake RID — not a real tracking link."""
@@ -1404,14 +1398,14 @@ def preview_template(tmpl_id: int):
 
 # ---- Landing pages ----
 @admin_bp.get("/landing_pages")
-@_basic_auth_required
+@login_required
 def list_landing_pages():
     pages = LandingPage.query.order_by(LandingPage.name).all()
     return render_template("admin/landing_pages.html", pages=pages)
 
 
 @admin_bp.route("/landing_pages/new", methods=["GET", "POST"])
-@_basic_auth_required
+@login_required
 def new_landing_page():
     if request.method == "POST":
         lp = LandingPage(
@@ -1429,7 +1423,7 @@ def new_landing_page():
 
 
 @admin_bp.route("/landing_pages/<int:page_id>/edit", methods=["GET", "POST"])
-@_basic_auth_required
+@login_required
 def edit_landing_page(page_id: int):
     lp = db.session.get(LandingPage, page_id) or abort(404)
     if request.method == "POST":
@@ -1445,7 +1439,7 @@ def edit_landing_page(page_id: int):
 
 
 @admin_bp.post("/landing_pages/<int:page_id>/delete")
-@_basic_auth_required
+@login_required
 def delete_landing_page(page_id: int):
     lp = db.session.get(LandingPage, page_id) or abort(404)
     used_by = Campaign.query.filter_by(landing_id=lp.id).count()
@@ -1462,7 +1456,7 @@ def delete_landing_page(page_id: int):
 
 
 @admin_bp.get("/landing_pages/<int:page_id>/preview")
-@_basic_auth_required
+@login_required
 def preview_landing_page(page_id: int):
     """Render the landing page with sample context (both before- and after-submit
     variants — operator can flip via ?submitted=1).
