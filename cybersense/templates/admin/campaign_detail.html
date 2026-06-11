@@ -12,6 +12,10 @@
      &nbsp;|&nbsp; Window: <strong>{{ campaign.send_window_minutes }} min</strong>
      {% if campaign.closed_at %}&nbsp;|&nbsp; Closed: <strong>{{ campaign.closed_at.strftime('%Y-%m-%d %H:%M') }}</strong> UTC{% endif %}
   </p>
+  <p style="font-size:12px;color:#666;margin-top:2px;">
+    Current public URL (used for new sends &amp; resends):
+    <code style="background:#f3f4f6;padding:2px 6px;border-radius:3px;">{{ current_public_url }}</code>
+  </p>
 
   {% if campaign.status == 'draft' %}
   <div class="flash {{ 'ok' if campaign.prelaunch_completed_at else 'err' }}" style="margin-top:14px;">
@@ -28,6 +32,26 @@
   </div>
   {% endif %}
 
+  {% if campaign.status == 'closed' and campaign.closed_at %}
+    {% if grace_expired %}
+    <div class="flash err" style="margin-top:14px;">
+      <strong>Closed &mdash; late-response window expired.</strong>
+      Cut-off was {{ grace_cutoff.strftime('%Y-%m-%d %H:%M') }} UTC
+      ({{ grace_hours }}h after close).
+      The phish link now returns an &quot;exercise ended&quot; page;
+      no new clicks, submits, or opens will register.
+      Reopen the campaign to accept responses again.
+    </div>
+    {% else %}
+    <div class="flash ok" style="margin-top:14px;">
+      <strong>Closed &mdash; still accepting late responses.</strong>
+      Window expires at {{ grace_cutoff.strftime('%Y-%m-%d %H:%M') }} UTC
+      ({{ (grace_remaining_seconds // 3600) }}h {{ ((grace_remaining_seconds % 3600) // 60) }}m remaining).
+      Until then, clicks / submits / opens from recipients keep registering.
+    </div>
+    {% endif %}
+  {% endif %}
+
   <div style="display:flex;gap:10px;align-items:center;">
     {% if campaign.status == 'draft' %}
     <form method="post" action="{{ url_for('admin.launch', campaign_id=campaign.id) }}">
@@ -39,10 +63,30 @@
         Launch campaign
       </button>
     </form>
+    <a href="{{ url_for('admin.edit_campaign_form', campaign_id=campaign.id) }}"
+       class="btn secondary" style="text-decoration:none;">Edit campaign</a>
     {% elif campaign.status == 'running' %}
-    <form method="post" action="{{ url_for('admin.close', campaign_id=campaign.id) }}">
+    <form method="post" action="{{ url_for('admin.close', campaign_id=campaign.id) }}"
+          onsubmit="return confirm('Close this campaign?\n\nLate responses will keep registering for {{ grace_hours }} hour(s) after close. After that, the link returns an \'exercise ended\' page. You can reopen the campaign at any time.');">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="btn danger" type="submit">Close campaign</button>
+    </form>
+    {% elif campaign.status == 'closed' %}
+    <form method="post" action="{{ url_for('admin.reopen', campaign_id=campaign.id) }}"
+          onsubmit="return confirm('Reopen this campaign?\n\nResponses will register normally again. The next close will start a fresh {{ grace_hours }}-hour grace window.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn" type="submit" style="background:#1d4e89;">Reopen campaign</button>
+    </form>
+    {% endif %}
+    {% if campaign.status in ('running', 'closed') and total > 0 and non_clicker_count > 0 %}
+    {% set _reopen_note = (campaign.status == 'closed') %}
+    <form method="post" action="{{ url_for('admin.resend_non_clickers', campaign_id=campaign.id) }}"
+          onsubmit="return confirm('Re-send the lure to all {{ non_clicker_count }} non-clicker(s) using the CURRENT public URL?\n\nUseful after a tunnel rotation has invalidated the URLs in the original emails.{% if _reopen_note %}\n\nThe campaign will be automatically reopened so the fresh-URL clicks register.{% endif %}');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn" type="submit" style="background:#7a3e9b;"
+              title="Re-emails everyone who hasn't clicked yet, using the live tunnel URL.">
+        Resend {{ non_clicker_count }} with current URL
+      </button>
     </form>
     {% endif %}
     <form method="post" action="{{ url_for('admin.delete_campaign', campaign_id=campaign.id) }}"

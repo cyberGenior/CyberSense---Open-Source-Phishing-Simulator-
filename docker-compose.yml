@@ -82,6 +82,12 @@ services:
       - cybersense_data:/app/instance
       # Backups land HERE — a host-side folder. Survives `docker compose down -v`.
       - ./backups:/app/backups
+      # Cloudflare quick-tunnel URL is rotated on every cloudflared restart.
+      # cloudflared writes its log here; cybersense reads the latest
+      # trycloudflare.com URL out of it and uses it as the base for click
+      # links in lure emails. Override with PUBLIC_BASE_URL for named-tunnel
+      # mode (stable hostname).
+      - tunnel_state:/var/log/cloudflared:ro
     expose:
       - "5000"
     networks:
@@ -111,16 +117,28 @@ services:
     image: cloudflare/cloudflared:latest
     container_name: cybersense_cloudflared
     restart: unless-stopped
+    # Run as root so it can write to the named volume. The cloudflared
+    # image's default UID 65532 (distroless nonroot) can't write to a
+    # freshly-created root-owned Docker volume — without this override the
+    # --logfile flag silently no-ops and quick-tunnel auto-discovery
+    # never activates.
+    user: "0:0"
     depends_on:
       cybersense:
         condition: service_healthy
     networks:
       - cybersense_net
+    volumes:
+      # cloudflared writes its log here; cybersense reads it (read-only) to
+      # auto-discover the current quick-tunnel URL for lure click links.
+      - tunnel_state:/var/log/cloudflared
     # --- Mode A: QUICK TUNNEL (default) ---
-    command: tunnel --no-autoupdate --url http://cybersense:5000
+    command: tunnel --no-autoupdate --logfile /var/log/cloudflared/cloudflared.log --url http://cybersense:5000
     # --- Mode B: NAMED TUNNEL (uncomment + set CLOUDFLARE_TUNNEL_TOKEN, then
-    #            comment out the Mode A `command` line above) ---
-    # command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    #            comment out the Mode A `command` line above; also set
+    #            PUBLIC_BASE_URL=https://your-stable-host in .env to skip
+    #            quick-tunnel auto-discovery).
+    # command: tunnel --no-autoupdate --logfile /var/log/cloudflared/cloudflared.log run --token ${CLOUDFLARE_TUNNEL_TOKEN}
 
   # ───────────────────────────────────────────────────────────────────────────
   # SMTP catcher — dev/test ONLY (`docker compose --profile dev up`).
@@ -146,6 +164,10 @@ services:
 volumes:
   cybersense_data:
     name: cybersense_data
+  # Shared between cloudflared (writer) and cybersense (reader). Holds the
+  # cloudflared logfile from which the current quick-tunnel URL is parsed.
+  tunnel_state:
+    name: cybersense_tunnel_state
 
 networks:
   cybersense_net:

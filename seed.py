@@ -96,6 +96,29 @@ def seed():
              TEMPLATES_DIR / "07_ceo_salary_followup.html",
              "Hard · pressure follow-up to non-clickers from #06 · only to those "
              "who did not click the original · send 30–60 min after #06"),
+            ("08 H1 Close Variance Walk",
+             "H1 close — variance walk for Finance leads (Friday cutoff)",
+             TEMPLATES_DIR / "08_h1_close_variance.html",
+             "Medium-Hard · primed-audience Finance lure · boredom bait · "
+             "FINANCE / CREDIT CONTROL / DEPT MGRS WITH P&L LINE · pair with landing 05"),
+            ("09 Board Risk Paper Wording",
+             "Re: June Board Risk paper — quick wording confirmation",
+             TEMPLATES_DIR / "09_board_risk_paper.html",
+             "Hard · primed-audience management lure · 'Re:' thread that doesn't exist · "
+             "HEADS OF DEPT / EXCO · pair with landing 05"),
+            ("10 Broker Treaty Query (BEC)",
+             "Re: 2026/27 Aviation Hull — outstanding cedant queries before bind",
+             TEMPLATES_DIR / "10_broker_treaty_query.html",
+             "Hard · real-world reinsurer BEC pattern · fictitious broker "
+             "(Liyangu Reinsurance Brokers Ltd) · SENIOR UNDERWRITING / HEAD OF "
+             "TECHNICAL / CFO / REINS ACCOUNTING · pair with landing 06 (click-only)"),
+            ("11 CFO Audit Queries",
+             "Audit queries — need responses by 16:00 today",
+             TEMPLATES_DIR / "11_cfo_audit_queries.html",
+             "Hard · CFO display-name spoof · primed-audience Finance lure · "
+             "FINANCE / REINS ACCOUNTING / IBNR analysts · REQUIRES the named "
+             "CFO's written consent (md_consent checklist item) · pair with "
+             "landing 05"),
             ("99 SAMPLE — Starter template",
              "Sample awareness exercise — please ignore",
              TEMPLATES_DIR / "99_sample_starter.html",
@@ -117,6 +140,10 @@ def seed():
              LANDINGS_DIR / "02_attachment_learning.html", False),
             ("03 Sign-in look-alike — Learning",
              LANDINGS_DIR / "04_m365_signin_learning.html", True),
+            ("05 Document Review Portal — Learning",
+             LANDINGS_DIR / "05_doc_portal_credential.html", True),
+            ("06 Broker Portal click-only — Learning",
+             LANDINGS_DIR / "06_broker_portal_clickonly.html", False),
             ("99 SAMPLE — Starter landing",
              LANDINGS_DIR / "99_sample_learning.html", True),
         ]

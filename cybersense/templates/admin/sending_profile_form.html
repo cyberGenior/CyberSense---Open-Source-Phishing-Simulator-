@@ -20,10 +20,15 @@
       <input name="name" value="{{ sp.name if sp else '' }}" required style="width:100%"></label></p>
 
     <p><label>From address (what recipients see)<br>
-      <input name="from_address" type="email"
+      <input name="from_address" type="text"
              value="{{ sp.from_address if sp else 'ict-helpdesk@your-org-portal.example.com' }}"
-             required style="width:100%"></label>
-      <small style="color:#666;">e.g. <code>ict-helpdesk@your-org-portal.example.com</code></small></p>
+             required style="width:100%"
+             title='Either a bare email (user@example.com) or RFC 5322 mailbox with a friendly name: "Display Name" &lt;user@example.com&gt;'></label>
+      <small style="color:#666;">
+        Bare: <code>ict-helpdesk@your-org-portal.example.com</code><br>
+        With friendly name (recommended for realism &mdash; recipients see the display name in their inbox):
+        <code>"Brian Mateyo" &lt;bmtest@zambiare.co.zm&gt;</code>
+      </small></p>
 
     <hr style="margin:18px 0;border:0;border-top:1px solid #eee;">
     <p><strong>SMTP relay (real credentials — never sent to the recipient)</strong></p>
@@ -36,7 +41,13 @@
       <input name="smtp_port" type="number" value="{{ sp.smtp_port if sp else 587 }}"
              required style="width:120px"></label>
       &nbsp;<label style="margin-left:14px;"><input type="checkbox" name="use_tls"
-        {% if (sp and sp.use_tls) or not sp %}checked{% endif %}> STARTTLS</label></p>
+        {% if (sp and sp.use_tls) or not sp %}checked{% endif %}> TLS</label>
+      <small style="display:block;color:#666;margin-top:6px;">
+        With <strong>TLS ticked</strong>, the port decides the encryption mode:
+        <strong>port 587</strong> &rarr; STARTTLS (Gmail/M365/SES submission);
+        <strong>port 465</strong> &rarr; implicit SSL (Gmail legacy / Outlook.com).
+        Untick TLS for the dev-only catcher on port 2525.
+      </small></p>
 
     <p><label>SMTP username (the REAL authenticating account)<br>
       <input name="smtp_username" value="{{ sp.smtp_username if sp else '' }}" style="width:100%"

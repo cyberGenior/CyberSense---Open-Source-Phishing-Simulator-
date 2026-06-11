@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from functools import wraps
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask import (
     Blueprint, render_template, request, redirect, url_for, flash,
@@ -599,6 +599,69 @@ def create_campaign():
     return redirect(url_for("admin.campaign_detail", campaign_id=c.id))
 
 
+@admin_bp.get("/campaigns/<int:campaign_id>/edit")
+@_basic_auth_required
+def edit_campaign_form(campaign_id: int):
+    c = db.session.get(Campaign, campaign_id) or abort(404)
+    if c.status != "draft":
+        flash("Only draft campaigns can be edited. Once launched, a campaign "
+              "is immutable so per-recipient tracking stays consistent.", "err")
+        return redirect(url_for("admin.campaign_detail", campaign_id=c.id))
+    return render_template(
+        "admin/campaign_form.html",
+        campaign=c,
+        templates=EmailTemplate.query.order_by(EmailTemplate.name).all(),
+        landings=LandingPage.query.order_by(LandingPage.name).all(),
+        groups=Group.query.order_by(Group.name).all(),
+        profiles=SendingProfile.query.order_by(SendingProfile.name).all(),
+        preselect=None,
+    )
+
+
+@admin_bp.post("/campaigns/<int:campaign_id>/edit")
+@_basic_auth_required
+def update_campaign(campaign_id: int):
+    from datetime import datetime as _dt
+    c = db.session.get(Campaign, campaign_id) or abort(404)
+    if c.status != "draft":
+        flash("Cannot edit a launched campaign.", "err")
+        return redirect(url_for("admin.campaign_detail", campaign_id=c.id))
+
+    launch_at_str = (request.form.get("launch_at") or "").strip()
+    launch_at = None
+    if launch_at_str:
+        try:
+            launch_at = _dt.fromisoformat(launch_at_str)
+        except ValueError:
+            flash("Invalid launch date — using current time.", "err")
+
+    c.name = request.form["name"]
+    c.template_id = int(request.form["template_id"])
+    c.landing_id = int(request.form["landing_id"])
+    c.sending_profile_id = int(request.form["sending_profile_id"])
+    c.group_id = int(request.form["group_id"])
+    c.send_window_minutes = int(request.form.get("send_window_minutes") or 0)
+    c.launch_at = launch_at or _dt.utcnow()
+
+    # Editing the configuration invalidates the prior checklist confirmation —
+    # the operator confirmed seven items for the OLD config, not this one.
+    had_prelaunch = c.prelaunch_completed_at is not None
+    c.prelaunch_completed_at = None
+    c.prelaunch_by = None
+    c.prelaunch_data = None
+
+    db.session.commit()
+    _audit("campaign.edit",
+           f"id={c.id} name={c.name} window={c.send_window_minutes}min "
+           f"prelaunch_reset={had_prelaunch}")
+    if had_prelaunch:
+        flash(f"Campaign '{c.name}' updated. Pre-launch checklist was reset — "
+              "re-tick the seven items before launching.", "ok")
+    else:
+        flash(f"Campaign '{c.name}' updated.", "ok")
+    return redirect(url_for("admin.campaign_detail", campaign_id=c.id))
+
+
 @admin_bp.get("/campaigns/<int:campaign_id>")
 @_basic_auth_required
 def campaign_detail(campaign_id: int):
@@ -621,12 +684,31 @@ def campaign_detail(campaign_id: int):
         else:
             by_dept[r.target.department or "Unknown"] += 1
     non_clicker_count = len(_non_clicker_target_ids(c))
+    grace_hours = current_app.config.get("CAMPAIGN_CLOSE_GRACE_HOURS", 12)
+    grace_cutoff = None
+    grace_remaining_seconds = None
+    grace_expired = False
+    if c.closed_at:
+        grace_cutoff = c.closed_at + timedelta(hours=grace_hours)
+        delta = (grace_cutoff - datetime.utcnow()).total_seconds()
+        if delta > 0:
+            grace_remaining_seconds = int(delta)
+        else:
+            grace_expired = True
+    # Current public URL — recomputed on every render via auto-discovery
+    from ..config import Config as _Config
+    current_public_url = _Config().phish_base_url
     return render_template(
         "admin/campaign_detail.html",
         campaign=c, results=results,
         counts=counts, submitted=submitted, reported=reported,
         total=len(results), orphans=orphans, by_dept=by_dept,
         non_clicker_count=non_clicker_count,
+        grace_hours=grace_hours,
+        grace_cutoff=grace_cutoff,
+        grace_remaining_seconds=grace_remaining_seconds,
+        grace_expired=grace_expired,
+        current_public_url=current_public_url,
     )
 
 
@@ -708,9 +790,99 @@ def launch(campaign_id: int):
 @_basic_auth_required
 def close(campaign_id: int):
     close_campaign(campaign_id)
-    _audit("campaign.close", f"id={campaign_id}")
-    flash("Campaign closed.", "ok")
+    grace = current_app.config.get("CAMPAIGN_CLOSE_GRACE_HOURS", 12)
+    _audit("campaign.close", f"id={campaign_id} grace_hours={grace}")
+    flash(f"Campaign closed. Late responses will continue to register for "
+          f"{grace} hour(s), then the link returns an 'exercise ended' page.",
+          "ok")
     return redirect(url_for("admin.campaign_detail", campaign_id=campaign_id))
+
+
+@admin_bp.post("/campaigns/<int:campaign_id>/resend-non-clickers")
+@_basic_auth_required
+def resend_non_clickers(campaign_id: int):
+    """Re-send the lure to anyone who hasn't clicked yet, using the CURRENT
+    tunnel URL. Designed for the case where cloudflared rotated since launch
+    and the URLs baked into the original emails are now dead.
+
+    Auto-reopens the campaign if it's in 'closed' state — there's no point
+    sending fresh links to a campaign that would reject the resulting clicks
+    with a 410 'exercise ended' page.
+    """
+    from ..scheduler import _process_results
+    from ..models import RESULT_PROGRESSION, RESULT_CLICKED
+    from ..config import Config
+
+    c = db.session.get(Campaign, campaign_id) or abort(404)
+    if c.status not in ("running", "closed"):
+        flash(f"Cannot resend &mdash; campaign is '{c.status}'. "
+              "Only running or closed campaigns can be re-sent.", "err")
+        return redirect(url_for("admin.campaign_detail", campaign_id=c.id))
+
+    # Pick rows that haven't reached 'clicked' (progression value < 'clicked')
+    threshold = RESULT_PROGRESSION[RESULT_CLICKED]
+    all_results = Result.query.filter_by(campaign_id=c.id).all()
+    targets = [
+        r for r in all_results
+        if RESULT_PROGRESSION.get(r.status, -1) < threshold
+        and r.target is not None  # skip orphans
+    ]
+    if not targets:
+        flash("Nothing to resend &mdash; every recipient has already clicked, "
+              "submitted, or moved past the click stage.", "ok")
+        return redirect(url_for("admin.campaign_detail", campaign_id=c.id))
+
+    # Auto-reopen if needed so the fresh-URL clicks aren't blocked
+    auto_reopened = False
+    previous_closed_at = c.closed_at
+    if c.status == "closed":
+        c.status = "running"
+        c.closed_at = None
+        db.session.commit()
+        auto_reopened = True
+        _audit("campaign.auto_reopen",
+               f"id={c.id} previous_closed_at={previous_closed_at} reason=resend")
+
+    current_url = Config().phish_base_url
+    sent, failed, failures = _process_results(targets, c)
+
+    _audit("campaign.resend_non_clickers",
+           f"id={c.id} resent={sent} failed={failed} url={current_url} "
+           f"auto_reopened={auto_reopened}")
+
+    bits = [f"Resent {sent} email(s) using {current_url}."]
+    if auto_reopened:
+        bits.append("Campaign auto-reopened so fresh-URL clicks register.")
+    if failed:
+        first = failures[0][1] if failures else "unknown"
+        bits.append(f"{failed} failure(s); first: {first}")
+    flash(" ".join(bits), "ok" if failed == 0 else "err")
+    return redirect(url_for("admin.campaign_detail", campaign_id=c.id))
+
+
+@admin_bp.post("/campaigns/<int:campaign_id>/reopen")
+@_basic_auth_required
+def reopen(campaign_id: int):
+    """Reopen a closed campaign.
+
+    Flips status back to 'running' and clears closed_at, so the phish
+    endpoints accept responses again. Useful when the grace window
+    elapsed but a late clicker just arrived, or when the operator wants
+    a multi-day exercise to remain open across an explicit pause.
+    """
+    c = db.session.get(Campaign, campaign_id) or abort(404)
+    if c.status != "closed":
+        flash(f"Cannot reopen — campaign is '{c.status}', not closed.", "err")
+        return redirect(url_for("admin.campaign_detail", campaign_id=c.id))
+    previous_closed_at = c.closed_at
+    c.status = "running"
+    c.closed_at = None
+    db.session.commit()
+    _audit("campaign.reopen",
+           f"id={c.id} previous_closed_at={previous_closed_at}")
+    flash("Campaign reopened — responses will register normally again. "
+          "Re-closing will start a fresh grace window.", "ok")
+    return redirect(url_for("admin.campaign_detail", campaign_id=c.id))
 
 
 def _campaign_metrics(c: Campaign) -> dict:
